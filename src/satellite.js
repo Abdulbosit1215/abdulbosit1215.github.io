@@ -178,13 +178,18 @@ function buildSatellite(){
   return group;
 }
 
+let satellite;
 function start(canvas,area,detail=false){
   const offsets={frame:[0,0,0],left:[-.97,0,0],right:[.97,0,0],camera:[0,0,1.6],battery:[0,-1.32,.4],board:[0,1.66,0]};
   const lens=document.querySelector('#lens');
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
+  const options={alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false};
+  const context=canvas.getContext('webgl2',options);
+  if(!context)throw new Error('WebGL 2 unavailable');
+  const renderer=new T.WebGLRenderer({canvas,context,...options});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(28,1,.1,100);
-  const model=buildSatellite();
+  satellite??=buildSatellite();
+  const model=satellite.clone();
   scene.add(model);
   const accent=new T.MeshBasicMaterial({color:0xffc17a});
   const pins=[];
@@ -201,70 +206,111 @@ function start(canvas,area,detail=false){
   for(const [x,y,z,intensity,color] of [[-3,6,3,3.4,0xffebcd],[2,2,-3,4.2,0x98c9ff],[-1,-3,1,1.85,0xff9966],[5,.4,4,1.5,0xfff4cf]]){
     const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);
   }
-  let active=false, frame=0, t=0, then=0, pointer=null;
+  const spread=document.querySelector('#explode');
+  let width=0,height=0,active=false,frame=0,then=0,pointer=null;
   const def={x:.43,y:-.59,z:-.21};
-  const rot={...def};
-  let free=!detail;
-  if(detail){
-    const spread=document.querySelector('#explode');
-    function separate(){
-      const k=Number(spread.value)/100;
-      for(const part of model.children){
-        part.position.fromArray(offsets[part.name]).multiplyScalar(k);
-        if(part.name==='board')part.rotation.x=.55*k;
-      }
-      for(const marker of pins){
-        const pick=document.querySelector('[data-part][aria-pressed=true]').dataset.part;
-        marker.visible=k>.52&&(pick===marker.parent.name||(pick==='arrays'&&['left','right'].includes(marker.parent.name)));
-      }
+  const rot={...def},target={...def};
+  const eye=new T.Vector3(),front=new T.Vector3(),view=new T.Vector3();
+  let selection='camera',separation=0,desiredSpread=0;
+  function separate(){
+    for(const part of model.children){
+      part.position.fromArray(offsets[part.name]).multiplyScalar(separation);
+      if(part.name==='board')part.rotation.x=.55*separation;
     }
-    spread.addEventListener('input',()=>{separate();resize()});
-    area.addEventListener('selection',()=>{separate();paint()});
-    separate();
+    for(const marker of pins){
+      const name=marker.parent.name;
+      marker.visible=separation>.52&&(selection===name||(selection==='arrays'&&(name==='right'||name==='left')));
+      marker.scale.setScalar(T.MathUtils.smoothstep(separation,.52,.72));
+    }
+  }
+  function paint(){
+    model.rotation.set(rot.x,rot.y,rot.z,'ZXY');
+    if(detail)separate();
+    renderer.render(scene,camera);
+    if(!detail){
+      eye.set(0,0,1.9).applyMatrix4(model.matrixWorld);
+      front.set(0,0,1).applyQuaternion(model.quaternion);
+      const hidden=front.dot(view.subVectors(camera.position,eye).normalize())<.12;
+      if(hidden!==lens.hidden)lens.hidden=hidden;
+      eye.project(camera);
+      // Keep the hit target on the moving camera without reflowing the hero.
+      lens.style.translate=((eye.x+1)*width/2)+'px '+((1-eye.y)*height/2)+'px';
+    }
   }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    if(!w||!h)return;
+    if(!w||!h||w===width&&h===height)return;
+    width=w;height=h;
     renderer.setSize(w,h,false);
     camera.aspect=w/h;
     camera.position.z=detail?Math.max(15.6,21/camera.aspect):Math.max(11.2,16.65/camera.aspect);
     camera.updateProjectionMatrix();
     paint();
   }
-  function paint(){
-    const a=reduce.matches||!free?0:Math.sin(t*.00048);
-    model.rotation.set(rot.x+.04*a,rot.y+.09*a,rot.z+.018*a,'ZXY');
-    model.position.y=a*.062;
-    renderer.render(scene,camera);
-    if(!detail){
-      const eye=new T.Vector3(0,0,1.9).applyMatrix4(model.matrixWorld);
-      const front=new T.Vector3(0,0,1).applyQuaternion(model.quaternion);
-      lens.hidden=front.dot(camera.position.clone().sub(eye).normalize())<.12;
-      eye.project(camera);
-      lens.style.left=(eye.x+1)*50+'%';
-      lens.style.top=(1-eye.y)*50+'%';
-    }
-  }
+  // Exponential easing is time based. Dragging tracks closely, keyboard,
+  // reset and the exploded view settle more gently at any refresh rate.
   function run(now){
     frame=0;
-    if(!active||reduce.matches||!free||document.hidden)return;
-    if(!then || now-then>=1000/24-1){
-      t+=Math.min(now-then,64);then=now;
-      paint();
-    }
-    frame=requestAnimationFrame(run);
+    if(!active||document.hidden||lost)return;
+    const dt=then?Math.min((now-then)/1000,.06):1/60;
+    then=now;
+    let moving=false;
+    const approach=(value,goal,speed)=>{
+      if(reduce.matches||Math.abs(value-goal)<.0001)return goal;
+      moving=true;
+      return T.MathUtils.damp(value,goal,speed,dt);
+    };
+    const speed=pointer?52:11;
+    rot.x=approach(rot.x,target.x,speed);
+    rot.y=approach(rot.y,target.y,speed);
+    separation=approach(separation,desiredSpread,adjusting?44:8);
+    paint();
+    if(moving)resume();
+    else then=0;
   }
-  function resume(){if(!frame)frame=requestAnimationFrame(run);}
-  new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([e])=>{active=e.isIntersecting;resume()}).observe(canvas);
-  document.addEventListener('visibilitychange',resume);
-  reduce.addEventListener('change',()=>{paint();resume()});
+  function resume(){
+    if(!frame&&active&&!document.hidden&&!lost)frame=requestAnimationFrame(run);
+  }
   function rotate(dx,dy){
-    free=false;
-    rot.y+=dx;rot.x=Math.max(-1.4,Math.min(1.4,rot.x+dy));paint();
+    if(!detail)area.classList.add('manual');
+    target.y+=dx;
+    target.x=T.MathUtils.clamp(target.x+dy,-1.4,1.4);
+    resume();
   }
+  function reset(){
+    // Take the shortest path home even after several full rotations.
+    rot.y=def.y+Math.atan2(Math.sin(rot.y-def.y),Math.cos(rot.y-def.y));
+    Object.assign(target,def);
+    area.classList.remove('manual');resume();
+  }
+  let adjusting=false,lost=false;
+  if(detail){
+    function setSpread(){desiredSpread=Number(spread.value)/100;resume()}
+    function unfold(){
+      if(!reduce.matches)separation=0;
+      setSpread();
+      if(reduce.matches)separation=desiredSpread;
+    }
+    spread.addEventListener('input',setSpread);
+    spread.addEventListener('pointerdown',()=>adjusting=true);
+    spread.addEventListener('pointerup',()=>adjusting=false);
+    spread.addEventListener('pointercancel',()=>adjusting=false);
+    area.addEventListener('inspect',unfold);
+    area.addEventListener('selection',()=>{
+      selection=document.querySelector('[data-part][aria-pressed=true]').dataset.part;
+      resume();
+    });
+    unfold();
+  }else{
+    document.querySelector('#reset').onclick=reset;
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([e])=>{active=e.isIntersecting;then=0;resume()}).observe(canvas);
+  document.addEventListener('visibilitychange',()=>{then=0;resume()});
+  reduce.addEventListener('change',resume);
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;
+    if(e.button!==0||pointer)return;
     pointer=e;canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove',e=>{
@@ -272,17 +318,16 @@ function start(canvas,area,detail=false){
     rotate((e.clientX-pointer.clientX)*.011,(e.clientY-pointer.clientY)*.011);pointer=e;
   });
   canvas.onlostpointercapture=()=>{pointer=null;};
-  function reset(){
-    Object.assign(rot,def);free=!detail;paint();resume();
-  }
   canvas.addEventListener('keydown',e=>{
     const keys={ArrowLeft:[-.22,0],ArrowRight:[.22,0],ArrowUp:[0,-.19],ArrowDown:[0,.19]};
-    if(e.key==='Home'){e.preventDefault();reset();}
-    else if(keys[e.key]){e.preventDefault();rotate(...keys[e.key]);}
+    if(e.key==='Home'){e.preventDefault();reset()}
+    else if(keys[e.key]){e.preventDefault();rotate(...keys[e.key])}
   });
-  if(!detail)document.querySelector('#reset').onclick=reset;
-  canvas.addEventListener('webglcontextlost',()=>area.classList.remove('live'));
-  canvas.addEventListener('webglcontextrestored',()=>{resize();area.classList.add('live')});
+  canvas.addEventListener('webglcontextlost',()=>{
+    lost=true;area.classList.remove('live');
+    if(!detail){lens.style.removeProperty('translate');lens.hidden=false}
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;area.classList.add('live');resume()});
   resize();
   area.classList.add('live');
 }

@@ -39,7 +39,7 @@ credits = '\n'.join(path.read_text('utf8') for path in (root/'assets').rglob('*.
 page=page.replace('</body>','<!--'+credits.replace('--','- -')+'--></body>')
 (out/'Abdulbosit-Portfolio.html').write_text(page,encoding='utf-8')
 with zipfile.ZipFile(out/'Abdulbosit-Portfolio-source.zip','w',zipfile.ZIP_DEFLATED) as z:
-    for name in ['index.html','style.css','extras.css','page.js','language.js','drawings.js','activity.js','README.md','package.json','package-lock.json','.gitignore','.nojekyll','.gitattributes','assets','src']:
+    for name in ['index.html','style.css','extras.css','page.js','explore.js','language.js','drawings.js','activity.js','README.md','package.json','package-lock.json','.gitignore','.nojekyll','.gitattributes','assets','src']:
         path = root/name
         for f in ([path] if path.is_file() else sorted(path.rglob('*'))):
             if f.is_file() and '__pycache__' not in f.parts and f.name != 'layers.svg':
