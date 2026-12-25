@@ -6,7 +6,15 @@
 
 I build tools for coding agents and use satellite images to study how New Tashkent is growing. This site brings together my software, engineering notes and hardware projects.
 
+[First Light](https://abdulbosit1215.github.io/#flight-B) · [O‘zbekcha](https://abdulbosit1215.github.io/?lang=uz) · [Résumé](https://abdulbosit1215.github.io/assets/Abdulbosit-Resume.pdf) · [GitHub Discussions](https://github.com/Abdulbosit1215/abdulbosit1215.github.io/discussions)
+
 ## Things to try
+
+- Open the camera and choose one of three First Light targets. The flight is simulated and the comparisons use archived Sentinel-2 imagery.
+- Separate the components of the 3U concept and select the camera, arrays, battery or flight computer.
+- Switch between English and Uzbek. Click the location to preview day, dusk and night. The default follows the clock in Tashkent.
+- Try a simulated feedback pin, move a CNC spindle or decode the transmission at the bottom of the page.
+
 
 - Drag the satellite or focus it and use the arrow keys. Press Home to reset. A static rendering is available without WebGL.
 - Watch the 68-second VibeStudio walkthrough. The video starts only when selected.
@@ -16,7 +24,7 @@ I build tools for coding agents and use satellite images to study how New Tashke
 
 ## Editing
 
-Open `index.html` in a browser to preview the site locally. The fonts, video, illustrations, satellite imagery and 3D renderer are included. External links open GitHub, X or the public COSMONOVA map.
+Open `index.html` in a browser to preview the site locally. The fonts, video, illustrations, satellite imagery and 3D renderer are included. On GitHub Pages the site also reads a weekly activity report from the profile repository. A dated copy is available offline.
 
 Edit the copy in `index.html` and layout in `style.css`. The Three.js model lives in `src/satellite.js`. To regenerate the compiled script, use `npm ci` and `npm run build`. Run `python src/skyline.py` to draw the Tashkent skyline. Run `python src/package.py` to make a portable HTML page and source archive in `preview/`.
 

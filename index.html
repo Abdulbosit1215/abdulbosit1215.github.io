@@ -18,6 +18,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="extras.css">
+  <script src="language.js" defer></script>
+  <script src="activity.js" defer></script>
+  <script src="drawings.js" defer></script>
   <script src="page.js" defer></script>
   <script src="assets/satellite.js" defer></script>
 </head>
@@ -36,28 +40,55 @@
   <div class="wrap">
     <nav aria-label="Main">
       <a class="mark" href="#home" aria-label="Abdulbosit, home"><img width="56" height="48" src="assets/mark.svg" alt=""></a>
-      <div class="location"><svg class="icon"><use href="#aim"/></svg>Tashkent, UZ <time id="clock"></time></div>
-      <div class="jump"><a href="#projects">Projects</a><a href="#workshop">Workshop</a><a href="#notes">Field notes</a></div>
-      <a class="contact-link" href="#contact">Get in touch <svg class="icon"><use href="#out"/></svg></a>
-      <button id="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+      <button type="button" class="location" id="light" title="Change Tashkent lighting"><svg class="icon"><use href="#aim"/></svg>Tashkent, UZ <time id="clock"></time><span id="mode"></span></button>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+      <div id="links" class="jump"><a href="#projects">Projects</a><a href="#workshop">Workshop</a><a href="#notes">Field notes</a><a href="#activity">Log</a></div>
+      <button id="language" lang="uz" title="O‘zbekcha">UZ</button>
+      <a class="contact-link" href="#contact">Get in touch <svg class="icon"><use href="#down"/></svg></a>
     </nav>
     <div class="hero">
       <div class="intro">
-        <h1><span>Salom, I’m</span>Abdulbosit<span class="dot">.</span></h1>
+        <h1><span>Salom, I’m</span> Abdulbosit<span class="dot">.</span></h1>
         <p>I build tools for AI coding agents and use satellite images to track how my city is changing.</p>
         <div class="actions">
           <a class="primary" href="#projects">Explore my work <svg class="icon"><use href="#down"/></svg></a>
-          <a class="git" href="https://github.com/Abdulbosit1215"><svg class="icon"><use href="#git"/></svg> GitHub <svg class="icon"><use href="#out"/></svg></a>
+          <a class="flight-link" title="Explore Tashkent from orbit" href="#flight-B"><svg class="icon"><use href="#aim"/></svg> First Light</a>
         </div>
       </div>
       <figure id="spacecraft">
         <img src="assets/cubesat.png" alt="Three-unit CubeSat concept with gold thermal foil, a camera and two blue solar arrays." width="780" height="550">
         <canvas width="780" height="550" tabindex="0" aria-label="3D CubeSat concept. Drag or use the arrow keys to rotate, and Home to reset." role="group"></canvas>
-        <figcaption><span>3U CubeSat concept</span><button title="Reset view" aria-label="Reset CubeSat rotation"><svg class="icon"><use href="#turn"/></svg></button><span class="tip">Drag to rotate</span></figcaption>
+        <figcaption><button id="reset" title="Reset view" aria-label="Reset CubeSat rotation"><svg class="icon"><use href="#turn"/></svg></button><span class="tip">Drag to rotate</span><button id="inspect">Inside the CubeSat <svg class="icon"><use href="#plus"/></svg></button></figcaption>
+        <button id="lens" aria-label="Open First Light" title="First Light"></button>
       </figure>
     </div>
   </div>
 </header>
+<section id="scene" aria-label="First Light" hidden>
+ <div class="wrap">
+ <nav aria-label="First Light"><button id="back">← CubeSat</button>
+ <span class="flight-title">First Light · <span>Simulated flight</span></span><div class="targets" role="group" aria-label="Choose a location"><button aria-label="Target A" data-id="A">A</button><button aria-label="Target B" data-id="B">B</button><button aria-label="Target C" data-id="C">C</button></div></nav>
+ <section id="capture">
+ <figure>
+ <div class="compare">
+ <img class="early" alt=""><img class="late" alt="">
+ <span class="year">2023</span><span class="year">2025</span>
+ <span class="sliderline"><b>‹ ›</b></span>
+ <input aria-label="Portion of 2023 image" type="range" min="0" max="100" value="29"></div>
+ <figcaption>Modified Copernicus Sentinel data<br>17 Aug 2023 and 16 Aug 2025</figcaption></figure>
+ <div class="panel">
+ <div class="eyebrow" id="site"></div>
+ <div id="quiz"><h2 tabindex="-1">What appeared here?</h2>
+ <p>Drag the divider and look for a shape that only appears in the 2025 image.</p>
+ <div id="answers" role="group" aria-label="Choose the new feature">
+ <button data-choice="C">City block</button><button data-choice="B">Stadium</button><button data-choice="A">Blue roofs</button>
+ </div>
+ <p id="hint" role="status"></p></div>
+ <div id="result" hidden><img src="assets/first-light.svg" width="512" height="512" id="patch" alt="First Light mission patch earned"><a id="collect" download href="assets/first-light.svg">Save patch ↓</a>
+ <h2 tabindex="-1"></h2><p id="why"></p>
+ <div class="actions"><a id="map" class="primary" target="_blank" rel="noopener">Open in COSMONOVA <svg class="icon"><use href="#out"/></svg></a><button id="next">Next site</button></div>
+ </div><button class="share" data-copy>Copy mission link</button></div></section>
+ </div></section>
 <main>
 <section id="projects" class="wrap section">
   <div class="section-title"><h2>Selected work</h2><a href="https://github.com/Abdulbosit1215?tab=repositories">All repositories <svg class="icon"><use href="#out"/></svg></a></div>
@@ -71,7 +102,8 @@
       <h3>VibeStudio</h3>
       <p>“Change this button” is easy to say when you can point. I built a local editor that sends your coding agent the selected element, its styles and a screenshot.</p>
       <p class="tech">TypeScript · React · MCP</p>
-      <div class="links"><a href="https://github.com/Abdulbosit1215/VibeStudio#install">Install VibeStudio <svg class="icon"><use href="#out"/></svg></a><a href="#resize">Read the bug fix</a></div>
+      <div class="links"><a href="https://github.com/Abdulbosit1215/VibeStudio#install">Install VibeStudio <svg class="icon"><use href="#out"/></svg></a><a href="#resize">Read the case study</a></div>
+      <button class="line-btn" id="try-pin"><svg class="icon"><use href="#aim"/></svg> Try a feedback pin</button>
     </div>
   </article>
   <article class="project reverse" id="cosmonova">
@@ -88,6 +120,7 @@
         <button data-site="0009" aria-pressed="false">Sports complex</button>
         <button data-site="0003" aria-pressed="false">City block</button>
       </div>
+      <button class="share" data-copy="site">Copy site link</button>
       <small>Contains modified Copernicus Sentinel data (2023, 2025).</small>
     </div>
     <div class="copy">
@@ -96,6 +129,7 @@
       <p>I led our team in Uzspace Challenge 2. We compared Sentinel-2 images across 527 km² of New Tashkent and ranked 1,985 places for human review.</p>
       <p class="tech">Python · Sentinel-2 · Leaflet</p>
       <div class="links"><a id="map-link" href="https://frontend-amber-beta-80.vercel.app/#CHG-0012">Open the map <svg class="icon"><use href="#out"/></svg></a><a href="https://github.com/Abdulbosit1215/cosmonova-construction-review">Source code <svg class="icon"><use href="#out"/></svg></a></div>
+      <a href="#evidence" class="line-btn"><svg class="icon"><use href="#plus"/></svg> How we checked the results</a>
     </div>
   </article>
   <article class="project" id="hybrid">
@@ -124,10 +158,16 @@
   <div class="wrap">
     <div class="section-title"><h2>In the workshop</h2><span>Concept illustrations</span></div>
     <div class="drawings">
-      <figure><img src="assets/shell.svg" width="360" height="246" alt="Concept drawing of a streamlined race car shell"><figcaption><h3>Carbon-fibre shell</h3><p>My team and I built a lightweight car shell for the Shell Eco-marathon.</p></figcaption></figure>
-      <figure><img src="assets/cnc.svg" width="360" height="246" alt="Illustration of a CNC machine with a moving spindle"><figcaption><h3>MyCNC</h3><p>A CNC machine I’m building to turn digital drawings into physical parts.</p></figcaption></figure>
-      <figure><img src="assets/printer.svg" width="360" height="246" alt="Illustration of a 3D printer building up layers"><figcaption><h3>PRINTCHI</h3><p>A project to connect people in Uzbekistan with local 3D printing services.</p></figcaption></figure>
-      <figure><img src="assets/spool.svg" width="360" height="246" alt="Illustration of a filament spool"><figcaption><h3>Smart Spool</h3><p>A filament project I’m developing for my 3D printing workflow.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="shell" aria-expanded="false" aria-controls="bench"><img src="assets/shell.svg" width="360" height="246" alt="Concept drawing of a streamlined race car shell"><span>+</span></button><figcaption><h3>Carbon-fibre shell</h3><p>My team and I built a lightweight car shell for the Shell Eco-marathon.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="cnc" aria-expanded="false" aria-controls="bench"><img src="assets/cnc.svg" width="360" height="246" alt="Illustration of a CNC machine with a moving spindle"><span>+</span></button><figcaption><h3>MyCNC</h3><p>A CNC machine I’m building to turn digital drawings into physical parts.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="printer" aria-expanded="false" aria-controls="bench"><img src="assets/printer.svg" width="360" height="246" alt="Illustration of a 3D printer building up layers"><span>+</span></button><figcaption><h3>PRINTCHI</h3><p>A project to connect people in Uzbekistan with local 3D printing services.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="spool" aria-expanded="false" aria-controls="bench"><img src="assets/spool.svg" width="360" height="246" alt="Illustration of a filament spool"><span>+</span></button><figcaption><h3>Smart Spool</h3><p>A filament project I’m developing for my 3D printing workflow.</p></figcaption></figure>
+    </div>
+    <div id="bench" hidden>
+      <div class="drawing" id="drawing"></div>
+      <div><span id="stage" class="eyebrow"></span><h3 id="bench-name"></h3><p id="bench-text"></p>
+        <label for="adjust" id="axis"></label><input id="adjust" type="range" min="0" max="100" value="35"><small>Concept study · Illustrative motion</small>
+      </div>
     </div>
   </div>
 </section>
@@ -146,6 +186,13 @@
     <div><p>I compared two ways to render the same three-second 1080p clip on a GTX 1650. Drawing all 180 frames took 28.64 seconds. Drawing 72 frames and asking RIFE to fill the gaps took 37.66 seconds.</p><p>For that scene, interpolation added just over nine seconds to the total. Before choosing a rendering mode, I’d time a short section on the machine that will render the final film.</p><a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO#benchmarks">See the benchmark <svg class="icon"><use href="#out"/></svg></a></div>
   </details>
 </section>
+<section class="wrap section" id="activity">
+  <div class="section-title"><h2>Project log</h2><a href="https://github.com/Abdulbosit1215/Abdulbosit1215/tree/main/activity">Data and sources <svg class="icon"><use href="#out"/></svg></a></div>
+  <div class="ledger">
+    <div><p class="eyebrow" id="period"></p><div id="packages"></div><small id="asof"></small></div>
+    <div id="changes"></div>
+  </div>
+</section>
 <section id="timeline" class="wrap path">
   <div><h2>Road to orbit</h2><p>One day I want to launch a CubeSat from Uzbekistan and bring home an image of Tashkent.</p><a href="https://github.com/Abdulbosit1215#launch-a-cubesat">Play my launch game <svg class="icon"><use href="#out"/></svg></a></div>
   <ol>
@@ -159,15 +206,40 @@
 <footer id="contact">
   <div class="wrap">
     <div><h2>Let’s work together<span>.</span></h2><p>I’d love to meet people working on coding agents, Earth observation, robotics or small satellites.</p>
-    <div class="actions"><a class="primary" href="https://x.com/Abdulbosit1215">Say hello on X <svg class="icon"><use href="#out"/></svg></a><a class="git" href="https://github.com/Abdulbosit1215/VibeStudio/discussions">VibeStudio discussions <svg class="icon"><use href="#out"/></svg></a></div></div>
+    <div class="actions"><a class="primary" href="https://github.com/Abdulbosit1215/abdulbosit1215.github.io/discussions">GitHub Discussions <svg class="icon"><use href="#out"/></svg></a><a class="git" download id="resume" href="assets/Abdulbosit-Resume.pdf">Download résumé <svg class="icon"><use href="#down"/></svg></a></div>
+    <small>Discussions are public. Please leave out private details.</small></div>
     <img src="assets/first-light.svg" width="170" height="170" alt="First Light, a souvenir patch from my simulated flight over Tashkent">
-    <div class="signoff">Abdulbosit · Tashkent, Uzbekistan <a href="#home">Back to top ↑</a></div>
+    <div class="signoff"><button title="Ground station" id="morse">... .- .-.. --- --</button><a href="https://github.com/Abdulbosit1215">Abdulbosit · GitHub</a> <a href="#home">Back to top ↑</a></div>
   </div>
 </footer>
-<dialog aria-labelledby="video-title">
+<dialog id="player" aria-labelledby="video-title">
   <div><strong id="video-title">VibeStudio demo</strong><button id="close" aria-label="Close demo">×</button></div>
-  <video controls playsinline preload="none" poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough"></video>
+  <video controls playsinline preload="none" poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough">
+    <track kind="captions" src="assets/demo-en.vtt" srclang="en" label="English" default>
+    <track kind="captions" src="assets/demo-uz.vtt" srclang="uz" label="O‘zbekcha">
+  </video>
+  <div id="chapters"><button data-sec="9">Inspect</button><button data-sec="18">Pin</button><button data-sec="36">Video</button><button data-sec="60">Install</button></div>
   <details><summary>What happens in the demo?</summary><p>Open a project, pin a change on the page and press Show my agent. The agent can inspect the selector, styles and screenshot, update the source and show the result in the editor. The same workflow works with a frame on a video timeline.</p></details>
 </dialog>
+<dialog id="lab" class="lab" aria-labelledby="lab-name">
+  <header><h2 id="lab-name">Inside a 3U CubeSat</h2><button class="dismiss" aria-label="Close">×</button></header>
+  <section id="model"><canvas tabindex="0" aria-label="Rotate the exploded model"></canvas><img hidden src="assets/cubesat.png" alt="3U CubeSat"></section>
+  <section class="controls"><label for="explode">Separate the parts</label><input id="explode" type="range" min="0" max="100" value="100"></section>
+  <div id="parts" class="places"><button data-part="camera" aria-pressed="true">Camera</button><button data-part="arrays" aria-pressed="false">Solar arrays</button><button data-part="battery" aria-pressed="false">Battery</button><button data-part="board" aria-pressed="false">Flight computer</button></div>
+  <p id="part-note" role="status"></p>
+  <small>Concept model · Internal layout is illustrative</small>
+</dialog>
+<dialog class="lab" id="pin-demo" aria-labelledby="pin-title">
+  <header><h2 id="pin-title">Try a feedback pin</h2><button class="dismiss" aria-label="Close">×</button></header>
+  <p id="instruction" aria-live="polite"></p>
+  <section id="sandbox"><button class="launch" id="select"><svg class="icon"><use href="#aim"/></svg> Launch</button></section>
+  <section id="inspector" hidden><code>button.launch</code> <code id="color"></code>
+    <div class="places"><button data-color="#ffc17a" aria-pressed="true">Amber</button><button data-color="#80e5ce" aria-pressed="false">Mint</button><button data-color="#d8aeff" aria-pressed="false">Lilac</button></div>
+    <button id="apply" class="primary">Apply change</button>
+  </section>
+  <small>Local simulation · No agent or project files connected</small>
+</dialog>
+<dialog class="lab" id="radio"><header><h2>Ground station</h2><button class="dismiss" aria-label="Close">×</button></header><p>Decode the five groups. The answer is the first word on this page.</p><code>... .- .-.. --- --</code><form><input aria-label="Five-letter message" maxlength="5" required autocomplete="off"><button class="primary">Decode</button></form><p role="status"></p><a hidden id="bonus" href="assets/salom.svg" download>Save the Salom patch ↓</a></dialog>
+<div id="notice" role="status"></div>
 </body>
 </html>
