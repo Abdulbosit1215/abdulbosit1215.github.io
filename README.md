@@ -10,17 +10,24 @@ I build tools for coding agents and use satellite images to study how New Tashke
 
 ## Things to try
 
-- Open the camera and choose one of three First Light targets. The flight is simulated and the comparisons use archived Sentinel-2 imagery.
+- Open the camera and choose one of three First Light targets. Each correct answer reveals the 2025 image in the gallery. Finish all three to see the total changed area. Progress stays in the open page and resets on reload. The flight is simulated and the comparisons use archived Sentinel-2 imagery.
 - Separate the components of the 3U concept and select the camera, arrays, battery or flight computer.
-- Switch between English and Uzbek. Click the location to preview day, dusk and night. The default follows the clock in Tashkent.
+- Choose the sun, sunset or crescent to preview the Tashkent skyline. The clock button follows local time by default. Clicking the city name advances to the next visible sky.
+- Read [how I got started](https://abdulbosit1215.github.io/#about), explore [more tools](https://abdulbosit1215.github.io/#more) or pick a [First Light image](https://abdulbosit1215.github.io/#first-light). The whole page is available in English and Uzbek.
 - Try a simulated feedback pin, move a CNC spindle or decode the transmission at the bottom of the page.
-
-
 - Drag the satellite or focus it and use the arrow keys. Press Home to reset. A static rendering is available without WebGL.
 - Watch the 68-second VibeStudio walkthrough. The video starts only when selected.
 - Drag the line across a Sentinel-2 image, select a different site and follow the link to the same site on the public review map.
 - Switch between motion, text and the combined scene. The interactive example illustrates the technique. The linked comparison is the actual renderer output.
-- Expand the notes to read about the responsive style fix and the project measurements.
+- Compare the changed area and queue position at each site, check the render times or expand the field notes for the original tests and limitations.
+- Scroll past the skyline to follow the timeline. Open the chapter name to jump to a project or use the arrows to move between sections. Drag the satellite image divider to take control, then choose Follow scroll to reconnect it.
+- Resize the simulated VibeStudio preview to see the selected button’s style change at 720 px. Pause the Hybrid SVG illustration and scrub through 180 frames with the picture, text or both visible.
+
+## Motion
+
+The three skyline sprites have two rows each. The moving sun and moon sit between the sky and the mountains. CSS blends the layers, so you can change direction mid-transition. The automatic setting uses the Tashkent clock with fixed morning and evening hours.
+
+The satellite and camera button drift together. Three.js renders on demand while you rotate, reset or separate the model. With reduced motion enabled, the sky and controls switch directly and the idle animations stop.
 
 ## Editing
 

@@ -1,7 +1,6 @@
 """Draw the sky above Tashkent. Rebuild with python src/skyline.py."""
 from pathlib import Path
 from random import Random
-from math import sin, cos
 
 r = Random(1215)
 W = 1800
@@ -47,7 +46,8 @@ for i in range(26):
     x,y=r.randint(10,1810),r.randint(654,812)
     w=r.randint(35,211)
     add(f'<path d="M{x} {y}l{w} -6 -{w//3} 4 24 1Z" fill="#ffa97f" opacity="{r.uniform(.035,.26):.2f}"/>')
-add('<circle cx="1256" cy="822" r="63" fill="#fff5c1"/>')
+sun='<circle cx="1256" cy="822" r="63" fill="#fff5c1"/>'
+add(sun)
 
 def ridge(points, fill, snow=None, rough=5):
     line=[]
@@ -81,8 +81,10 @@ def city(baseline,lo,hi,color):
                 if r.random()<.26:rows[r.choice([0,1,2,2,3])].append(f'M{a} {b}h{r.choice([2,3,4])}')
         x+=w
     add(f'<path d="{"".join(blocks)}" fill="{color}"/>')
+    add('<g class="windows">')
     for row,c in zip(rows,["#ffb86b","#ffde98","#5275ac","#a1cbf2"]):
         add(f'<path d="{"".join(row)}" stroke-width="1.9" stroke="{c}"/>')
+    add('</g>')
 city(927,38,87,'#192c51')
 for x,y,w in [(90,817,42),(151,786,28),(518,810,50),(585,754,53),(649,801,38),(768,805,54),(836,782,42),(1366,791,47),(1417,832,33),(1573,818,43),(1646,772,46),(1704,800,26)]:
     d=f'M{x} 923V{y}l{w} -10V923Z'
@@ -110,17 +112,24 @@ for x in [221,429]:
 city(956,33,82,'#0d1d3c')
 city(993,36,71,'#080f1d')
 add('<rect width="1800" height="71" y="909" fill="url(#shade)"/></svg>')
-(Path(__file__).resolve().parents[1]/'assets/skyline.svg').write_text(''.join(svg),encoding='utf-8')
-
 assets=Path(__file__).resolve().parents[1]/'assets'
 base=''.join(svg)
+(assets/'skyline.svg').write_text(base,encoding='utf-8',newline='\n')  # First Light
 night=base.replace('#ed8b87','#24447e').replace('#ffce80','#3d72ac').replace('#605a94','#153969').replace('#1b4380','#102f5d').replace('#ffec9e','#c9edff').replace('#ffb069','#699ada').replace('#f77960','#7fa9ff').replace('#e76078','#0d287b').replace('#eda29a','#94abdb').replace('#625c8b','#394e84')
-sun='<circle cx="1256" cy="822" r="63" fill="#fff5c1"/>'
-night=night.replace(sun,'<defs><mask id="phase"><circle cx="1330" cy="701" r="46" fill="white"/><circle cx="1351" cy="682" r="44" fill="black"/></mask></defs><circle cx="1330" cy="701" r="46" fill="#fff4c5" mask="url(#phase)"/>')
 day=base.replace('#040914','#0a2145').replace('#0b1e42','#123967').replace('#1b4380','#2e7eb4').replace('#605a94','#71c4eb').replace('#ed8b87','#b7e6f8').replace('#ffce80','#ecf8ff').replace('#eda29a','#e3f9ff').replace('#625c8b','#6994b7').replace('#374679','#426d99').replace('#be8b96','#abcbe2')
 a=day.index('<ellipse cx="1256"')
 b=day.index('<g fill="none" stroke="url(#arc)">',a)
 day=day[:a]+'<rect width="1800" height="910" fill="url(#veil)"/>'+day[b:]
-day=day.replace(sun,'<circle cx="1275" cy="720" r="42" fill="#fff9dc"/>').replace('#ffa97f','#e4f7ff')
-for sky,art in [('day',day),('night',night)]:
-    (assets/('skyline-'+sky+'.svg')).write_text(art,encoding='utf8',newline='\n')
+day=day.replace('#ffa97f','#e4f7ff').replace('class="windows"', 'opacity=".28"')
+day=day.replace('#ff8766','#84c6f0').replace('#f7a772','#b4dfff')
+night=night.replace('#153268','#0d1f46').replace('#445888','#263d6a')
+
+# Each panorama is a two-row sprite. The browser composites the moving sun
+# and moon between the sky (top) and the actual mountain silhouette (bottom).
+for sky,art in [('day',day),('sunset',base),('night',night)]:
+    top,land=art.split(sun)
+    top=top.replace('height="980" viewBox="0 0 1800 980"', 'height="1960" viewBox="0 0 1800 1960"')
+    # The glow extends below the horizon. Clip it before the second row starts.
+    top=top.replace('</defs>', '<clipPath id="tile"><rect width="1800" height="980"/></clipPath></defs><g clip-path="url(#tile)">')
+    layers=top+'</g><g transform="translate(0 980)">'+land.replace('</svg>','</g></svg>')
+    (assets/('skyline-'+sky+'.svg')).write_text(layers,encoding='utf8',newline='\n')

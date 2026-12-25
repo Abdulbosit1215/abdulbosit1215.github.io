@@ -1,9 +1,9 @@
 @font-face{font-family:Space;src:url(assets/fonts/SpaceGrotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:Jakarta;src:url(assets/fonts/PlusJakartaSans.woff2) format('woff2');font-weight:300 800;font-display:swap}
 @font-face{font-family:Jet;src:url(assets/fonts/JetBrainsMono.woff2) format('woff2');font-weight:100 800;font-display:swap}
-:root{color-scheme:dark;--bg:#080f1d;--line:#223147;--ice:#f5f8ff;--muted:#b9c9df;--gold:#ffc17a;--blue:#93c6ff}
+:root{color-scheme:dark;--bg:#080f1d;--line:#223147;--ice:#f5f8ff;--muted:#b9c9df;--gold:#ffc17a;--blue:#93c6ff;--ease:cubic-bezier(.2,.74,.22,1)}
 *{box-sizing:border-box}
-html{scroll-padding-top:25px;background:var(--bg)}
+html{scroll-padding-top:74px;background:var(--bg)}
 body{margin:0;color:var(--ice);font:500 16px/1.65 Jakarta,system-ui,sans-serif}
 h1,h2,h3,p,figure,ol{margin:0}
 h1,h2,h3,strong,.primary,.section-title a{font-family:Space,system-ui,sans-serif}
@@ -23,14 +23,55 @@ img,video{display:block;max-width:100%;height:auto}
 .skip:focus{top:20px}
 .wrap{width:min(84%,1320px);margin-inline:auto}
 .sky{position:relative;isolation:isolate;overflow:hidden;height:clamp(714px,58vw,972px);background:#080f1d}
-.sky:before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/skyline.svg) center/100% 100% no-repeat}
+.panorama{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.horizon,.horizon:before,.horizon:after{position:absolute;inset:0;background:var(--art) center var(--row,top)/100% 200% no-repeat}
+.horizon{--art:url(assets/skyline-sunset.svg)}
+.horizon:before,.horizon:after{content:"";opacity:0}
+.horizon:before{--art:url(assets/skyline-day.svg)}
+.horizon:after{--art:url(assets/skyline-night.svg)}
+.city{--row:bottom}
+[data-light=day] .horizon:before,[data-light=night] .horizon:after{opacity:1}
+/* The discs move behind the same ridge in every light. The CSS transitions
+   start from the current pose, even if a second mode interrupts the first. */
+.sun,.moon{position:absolute;inset:0;transform-origin:0 0}
+.sun{transform:translate(69.8%,83.8%)}
+.sun:before,.moon svg{display:block;width:4.85%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+.sun:before{content:"";background:#fff8cf;box-shadow:0 0 54px 10px #ffe59852;transform:translate(-50%,-50%) scale(1.42)}
+.moon{transform:translate(74%,87%);opacity:0}
+.moon svg{filter:drop-shadow(0 0 15px #c7e5ff69)}
+[data-light=day] .sun{transform:translate(70.8%,72.4%)}
+[data-light=day] .sun:before{transform:translate(-50%,-50%)}
+[data-light=night] .sun{transform:translate(68%,96%);opacity:0}
+[data-light=night] .moon{transform:translate(72.5%,71.7%);opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .sky-ready{--twilight:1650ms cubic-bezier(.43,.02,.21,1)}
+  .sky-ready .horizon:before,.sky-ready .horizon:after{transition:opacity var(--twilight)}
+  .sky-ready :is(.sun,.moon){transition:transform var(--twilight),opacity var(--twilight)}
+  .sky-ready .sun:before{transition:transform var(--twilight)}
+  .sky-ready .rig :is(img,canvas){transition:filter var(--twilight)}
+  /* Move the lens hit target with its canvas. The GPU can reuse a single
+     rendered pose until the visitor actually rotates the satellite. */
+  @keyframes orbit{from{transform:translateY(-1.6%) rotate(-1.7deg)}to{transform:translateY(1.6%) rotate(1.7deg)}}
+  #spacecraft.live .rig{animation:orbit 6.8s -3.4s ease-in-out infinite alternate}
+  #spacecraft.live.manual .rig,#spacecraft.live .rig:focus-within,body:has(dialog[open]) #spacecraft.live .rig{animation-play-state:paused}
+}
+.rig{position:absolute;inset:0}
+[data-light=sunset] .rig :is(img,canvas){filter:sepia(.18) saturate(1.18) brightness(1.03)}
+[data-light=night] .rig :is(img,canvas){filter:sepia(0) saturate(.9) brightness(.81)}
 .sky>.wrap{height:100%;position:relative}
 nav{height:clamp(82px,7vw,112px);display:flex;align-items:center;gap:clamp(18px,3.1vw,52px);font-size:15px;font-weight:600;position:relative;z-index:3}
 .mark img{width:54px}
-.location{margin-right:auto;display:flex;gap:10px;align-items:center;color:#dfe9ff;font:500 13px Jet,monospace}
-.location .icon{color:var(--gold);width:18px;height:18px}
-.location time{font-variant-numeric:tabular-nums;color:#a6bcd6}
-.location time:before{content:"/";margin-right:10px;color:#647895}
+.lighting{display:flex;align-items:center;margin-right:auto;gap:14px}
+.location{display:flex;align-items:flex-start;flex-direction:column;justify-content:center;color:#dfe9ff;font:600 13px/1.4 Jet,monospace}
+.location time{font-variant-numeric:tabular-nums;color:#b6c9e4}
+#sky-modes{--size:35px;--slot:3;display:flex;align-items:center;background:#08172ecd;border-radius:28px;border:1px solid #435775;padding:3px;position:relative}
+#sky-modes:before{content:"";position:absolute;left:3px;width:var(--size);height:var(--size);border-radius:50%;background:var(--gold);transform:translateX(calc(100% * var(--slot)))}
+#sky-modes button{position:relative;display:grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;color:#dceaff}
+#sky-modes button:hover{color:var(--gold)}
+#sky-modes [aria-pressed=true],#sky-modes [aria-pressed=true]:hover{color:#0a192f}
+#sky-modes .icon{width:18px;height:18px;stroke-width:1.85}
+#sky-modes button:focus-visible{outline-offset:1px}
+.menu-contact{display:none}
 .jump{display:flex;align-items:center;gap:clamp(20px,3vw,48px)}
 .contact-link{padding:10px 19px;border-radius:99px;border:1px solid #ffffff52;gap:12px}
 .contact-link:hover{border-color:var(--gold)}
@@ -96,13 +137,10 @@ h1 span:first-child{font:500 clamp(30px,2.8vw,48px)/1.16 Space,sans-serif;letter
 .places button{border-radius:6px;padding:7px 13px;font:600 14px/1.5 Jakarta,sans-serif}
 .places button[aria-pressed=true]{background:#dfeaff;color:#0a1831}
 .film{width:100%;aspect-ratio:1.85;overflow:hidden;position:relative;container-type:inline-size;border-radius:8px;background:repeating-conic-gradient(#26344b 0 25%,#1c2b42 0 50%) 0/34px 34px}
-.film #landscape{background:center/cover url(assets/ridge.svg)}
-.film #film-text{display:grid;place-items:center;font:700 17cqw/1 Space,sans-serif;letter-spacing:.12em;text-indent:.12em;color:white;text-shadow:0 2px 9px #151539}
-.film[data-layer="type"] #landscape,.film[data-layer="art"] #film-text{visibility:hidden}
+.film #film-text{display:flex;align-items:center;justify-content:center;gap:.12em;font:700 17cqw/1 Space,sans-serif;color:white;text-shadow:0 2px 9px #151539}
+.film[data-layer="type"] #landscape,.film[data-layer="art"] #film-text{opacity:0}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
-  .film #film-text{animation:title 7s ease-in-out infinite alternate}
-  @keyframes title{from{letter-spacing:.03em;transform:translateY(6%)}to{letter-spacing:.22em;transform:translateY(-7%)}}
 }
 .workshop{background:#0d1829;border-block:1px solid #1e2c43}
 .drawings{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
@@ -121,14 +159,52 @@ summary::-webkit-details-marker{display:none}
 .notes [open] summary .icon{transform:rotate(45deg)}
 .notes details>div{margin:0 0 40px calc(23% + 10px)}
 .notes p{max-width:68ch;margin:0 0 20px}
-.path{display:grid;grid-template-columns:1fr 1.1fr;gap:9%;padding-bottom:100px}
-.path a{margin-top:22px}
+.path,#first-light{display:grid;grid-template-columns:1fr 1.1fr;gap:9%;align-items:center}
+.path{padding:clamp(55px,6vw,105px) 0;border-bottom:1px solid var(--line)}
+.path h2,#first-light h2{margin-top:14px;text-wrap:balance}
+.path>div>a,#first-light>div>a{margin-top:22px;color:var(--blue);font-weight:650}
+.path>div>a:hover,#first-light>div>a:hover{color:var(--gold)}
+.path>div>a svg,#first-light>div>a svg{width:1em}
 .path ol{list-style:none;padding:0}
-.path li{display:flex;align-items:baseline;gap:22px;position:relative;padding:0 0 22px 26px;color:#cfdbeb;border-left:1px solid #374b65}
-.path li:before{content:'';width:9px;height:9px;background:var(--gold);position:absolute;left:-5px;top:.48em;border-radius:50%}
+.path li{display:flex;align-items:baseline;gap:22px;position:relative;padding:0 0 25px 26px;color:#cfdbeb;border-left:1px solid #374b65}
+.path li h3{font-size:clamp(19px,1.5vw,23px);letter-spacing:-.025em;color:var(--ice)}
+.path li p{font-size:15px;line-height:1.65;margin-top:6px;text-wrap:pretty}
+.path li a,.inspect-again{display:inline;color:var(--blue);font-weight:600}
+.path li a:hover,.inspect-again:hover{color:var(--gold)}
+.path li:before{content:'';width:9px;height:9px;background:#547499;position:absolute;left:-5px;top:.48em;border-radius:50%;z-index:1}
+.path li:not(:last-child):after{content:"";position:absolute;width:2px;top:12px;left:-1.5px;height:100%;background:var(--gold);transform-origin:top;transform:scaleY(var(--path,0))}
+.path li.reached:before{background:var(--gold)}
+.path li.reached time{color:var(--gold)}
+.path li:not(.reached) time{color:var(--muted)}
 .path li:last-child{border-left-color:transparent;padding-bottom:0}
 .path li:last-child:before{background:var(--bg);border:2px solid var(--gold)}
-.path time{flex:0 0 42px}
+.path time{flex:0 0 44px}
+.measurement{font:500 clamp(11px,.96vw,14px)/1.6 Jet,monospace;text-align:center;color:#ffce90}
+.benchmark{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.benchmark figcaption{font-size:14px;color:var(--muted);margin-bottom:10px}
+.benchmark div{display:grid;grid-template-columns:8.5em 1fr 6em;gap:10px;align-items:center;font:500 clamp(12px,.96vw,14px)/2 Jet,monospace}
+.benchmark b{justify-self:end}
+.benchmark i{width:var(--length);height:6px;border-radius:3px;background:var(--gold)}
+.benchmark div+div i{background:#759edd}
+#more{border-top:1px solid var(--line);margin-top:clamp(54px,6.5vw,100px);padding-top:clamp(36px,4vw,65px)}
+#more-title{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.04em}
+.tools{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%}
+.tools a{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tools a+a{padding-left:12%;border-left:1px solid var(--line)}
+.tools .tool-icon{width:28px;height:28px;color:var(--gold);stroke-width:1.5}
+.tools strong{display:flex;align-items:center;gap:10px;font-size:clamp(19px,1.6vw,24px);letter-spacing:-.025em}
+.tools strong svg{width:16px;height:16px}
+.tools span{font-size:15px;color:var(--muted);max-width:39ch;text-wrap:pretty}
+#first-light{padding:clamp(56px,6vw,104px) 0;border-top:1px solid var(--line)}
+#first-light p{color:var(--muted);margin-top:18px;text-wrap:pretty}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.1vw,16px)}
+.strip a{position:relative;display:block;border-radius:8px;overflow:hidden;background:#111f34}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover}
+.strip span{position:absolute;inset:9px 9px auto;display:flex;align-items:center;justify-content:space-between;padding:3px 7px;color:#fff;background:#081326df;border-radius:4px;font:600 15px Jet,monospace}
+.strip a:hover span{color:var(--gold)}
+.strip svg{width:15px}
+.strip small{display:block;text-align:center;padding:10px 0;font:500 clamp(11px,1.1vw,15px) Jet,monospace}
+#first-light figcaption{font-size:12px;color:var(--muted);margin-top:14px}
 footer{background:#0d1c33;border-top:1px solid #273b56}
 footer>.wrap{display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center;padding-block:80px 26px}
 footer img{width:clamp(136px,15vw,218px);transform:rotate(9deg)}
@@ -145,7 +221,8 @@ body:has(dialog[open]){overflow:hidden}
   .wrap{width:88%}
   nav{font-size:14px}
   .location{font-size:12px}
-  .location time{display:none}
+  #sky-modes{--size:32px}
+  .lighting{gap:9px}
   .sky{height:700px}
   .hero{bottom:23%}
   h1{font-size:8.1vw}
@@ -155,7 +232,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:850px){
   .jump{gap:16px}
-  .location{font-size:11px;gap:4px}
+  .location{font-size:11px}
   nav{gap:16px}
   .contact-link{padding:9px 12px}
   .project,.project.reverse{grid-template-columns:1fr 1fr;gap:30px}
@@ -165,7 +242,11 @@ body:has(dialog[open]){overflow:hidden}
   #spacecraft figcaption{font-size:11px}
   .copy .links{font-size:14px;gap:14px}
   .places button{font-size:12px;padding:8px}
-  .path{gap:6%}
+  .path,#first-light{gap:5%}
+  .path li{padding-left:18px;gap:12px}
+  .tools{gap:3%}
+  .tools a+a{padding-left:9%}
+  .tools span,.path li p{font-size:14px}
 }
 @media(max-width:720px){
   .wrap{width:89%}
@@ -174,16 +255,8 @@ body:has(dialog[open]){overflow:hidden}
   .hero{position:relative;inset:auto;display:block;padding:38px 0 clamp(177px,40vw,210px)}
   nav{height:72px;gap:12px}
   .mark img{width:42px}
-  .jump{display:none}
-  .jump.open{display:flex;flex-direction:column;position:absolute;align-items:stretch;top:68px;right:0;width:200px;background:#0a172b;border:1px solid #2c4260;border-radius:9px;gap:0;padding:8px 14px}
-  .jump a{padding:12px 7px}
-  #menu{display:grid;place-content:center;width:36px;height:42px;gap:6px}
-  #menu span{height:2px;width:22px;background:white}
-  #menu[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}
-  #menu[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
   .contact-link{font-size:12px;gap:6px;padding:8px 12px}
   .location{font-size:11px}
-  .location .icon{width:14px}
   .intro{width:100%}
   h1{font-size:clamp(53px,15.7vw,91px)}
   h1 span:first-child{font-size:clamp(26px,6vw,36px)}
@@ -194,12 +267,12 @@ body:has(dialog[open]){overflow:hidden}
   #spacecraft figcaption{left:11%;bottom:3%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px;transform:none;font-size:11px}
   #spacecraft figcaption button{grid-column:1;grid-row:1/3;margin:0}
   #spacecraft figcaption .tip{color:#ffdaa9}
-  .sky:before{background-size:auto 60%;background-position:57% bottom;mask-image:linear-gradient(transparent 40%,#000 60%)}
-  .sky:after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(#0a1c32aa,#0b1f3caa),url(assets/skyline.svg) 20% top/auto 150%}
+  .panorama{inset:auto auto 0 61%;height:60%;aspect-ratio:1800/980;transform:translateX(-61%);mask-image:linear-gradient(transparent,#000 30%)}
+  .sky{background:linear-gradient(#081324,#081c3b 54%,var(--bg))}
   .section{padding-block:58px}
   .section-title{gap:10px;margin-bottom:28px}
   .section-title a,.section-title>span{font-size:12px}
-  .project,.project.reverse,.path{grid-template-columns:1fr}
+  .project,.project.reverse,.path,#first-light{grid-template-columns:1fr}
   .project{gap:24px}
   .copy,.reverse .copy{grid-row:1}
   .copy .meta{font-size:12px;margin-bottom:10px}
@@ -212,7 +285,13 @@ body:has(dialog[open]){overflow:hidden}
   .notes summary{grid-template-columns:1fr 29px;gap:6px;padding:22px 0}
   .notes summary span{grid-column:1/-1;font-size:12px}
   .notes details>div{margin-left:0}
-  .path{gap:35px;padding-bottom:56px}
+  .path,#first-light{gap:35px;padding-block:48px}
+  .tools{margin-top:20px;grid-template-columns:1fr;gap:0}
+  .tools a{display:grid;grid-template-columns:26px 1fr;gap:5px 14px;padding:18px 0}
+  .tools .tool-icon{margin-top:3px;width:23px;height:23px}
+  .tools a+a{padding-left:0;border-top:1px solid var(--line);border-left:0}
+  .tools span{grid-column:2;max-width:56ch}
+  .strip span{inset:6px 6px auto;font-size:13px}
   .path li{font-size:15px}
   footer>.wrap{display:flex;align-items:start;flex-direction:column;padding-block:48px 22px;gap:26px}
   footer img{order:-1;width:110px}
@@ -230,7 +309,7 @@ body:has(dialog[open]){overflow:hidden}
   .places button{padding:8px 6px}
 }
 @media(max-width:345px){
-  .location .icon{display:none}
+  .path li{gap:8px}
   .git{font-size:13px}
   .actions{gap:16px}
   .primary{font-size:14px}
