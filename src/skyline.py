@@ -1,4 +1,4 @@
-"""Draw the evening above Tashkent. Rebuild with python src/skyline.py."""
+"""Draw the sky above Tashkent. Rebuild with python src/skyline.py."""
 from pathlib import Path
 from random import Random
 from math import sin, cos
@@ -111,3 +111,16 @@ city(956,33,82,'#0d1d3c')
 city(993,36,71,'#080f1d')
 add('<rect width="1800" height="71" y="909" fill="url(#shade)"/></svg>')
 (Path(__file__).resolve().parents[1]/'assets/skyline.svg').write_text(''.join(svg),encoding='utf-8')
+
+assets=Path(__file__).resolve().parents[1]/'assets'
+base=''.join(svg)
+night=base.replace('#ed8b87','#24447e').replace('#ffce80','#3d72ac').replace('#605a94','#153969').replace('#1b4380','#102f5d').replace('#ffec9e','#c9edff').replace('#ffb069','#699ada').replace('#f77960','#7fa9ff').replace('#e76078','#0d287b').replace('#eda29a','#94abdb').replace('#625c8b','#394e84')
+sun='<circle cx="1256" cy="822" r="63" fill="#fff5c1"/>'
+night=night.replace(sun,'<defs><mask id="phase"><circle cx="1330" cy="701" r="46" fill="white"/><circle cx="1351" cy="682" r="44" fill="black"/></mask></defs><circle cx="1330" cy="701" r="46" fill="#fff4c5" mask="url(#phase)"/>')
+day=base.replace('#040914','#0a2145').replace('#0b1e42','#123967').replace('#1b4380','#2e7eb4').replace('#605a94','#71c4eb').replace('#ed8b87','#b7e6f8').replace('#ffce80','#ecf8ff').replace('#eda29a','#e3f9ff').replace('#625c8b','#6994b7').replace('#374679','#426d99').replace('#be8b96','#abcbe2')
+a=day.index('<ellipse cx="1256"')
+b=day.index('<g fill="none" stroke="url(#arc)">',a)
+day=day[:a]+'<rect width="1800" height="910" fill="url(#veil)"/>'+day[b:]
+day=day.replace(sun,'<circle cx="1275" cy="720" r="42" fill="#fff9dc"/>').replace('#ffa97f','#e4f7ff')
+for sky,art in [('day',day),('night',night)]:
+    (assets/('skyline-'+sky+'.svg')).write_text(art,encoding='utf8',newline='\n')

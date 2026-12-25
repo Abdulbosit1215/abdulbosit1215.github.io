@@ -3,4 +3,5 @@
 *.mp4 binary
 *.png binary
 *.jpg binary
+*.pdf binary
 assets/satellite.js linguist-generated=true

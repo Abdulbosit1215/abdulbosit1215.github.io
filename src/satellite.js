@@ -7,7 +7,13 @@ const canvas = area.querySelector('canvas');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
 function buildSatellite(){
-  const batches = new Map();
+  const groups=new Map();
+  let current;
+  function part(name){
+    if(!groups.has(name))groups.set(name,new Map());
+    current=groups.get(name);
+  }
+  part('frame');
   const metal = (color, metalness=.32, roughness=.46) =>
     new T.MeshStandardMaterial({color,metalness,roughness});
   const titanium=metal(0xc7d6eb,.48,.36), white=metal(0xf9f6e8,.24,.28),
@@ -24,8 +30,8 @@ function buildSatellite(){
   function add(geo,mat,x,y,z,rot){
     if(rot)geo.applyQuaternion(rot);
     geo.translate(x,y,z);
-    if(!batches.has(mat))batches.set(mat,[]);
-    batches.get(mat).push(geo.index?geo.toNonIndexed():geo);
+    if(!current.has(mat))current.set(mat,[]);
+    current.get(mat).push(geo.index?geo.toNonIndexed():geo);
   }
   function box(mat,x,y,z,w,h,d){
     add(new T.BoxGeometry(w,h,d),mat,x,y,z);
@@ -69,6 +75,7 @@ function buildSatellite(){
     }
     box(alloy,s*.52,0,-.95,.03,.58,.62);
     for(let k=0;k<8;k++)box(black,s*.54,0,-1.19+k*.068,.024,.5,.039);
+    part(s===1?'right':'left');
     // Solar arrays are split at a pair of hinges on both sides.
     box(alloy,s*.656,0,0,.41,.144,.15);
     for (const n of [0,1]){
@@ -95,6 +102,7 @@ function buildSatellite(){
       }
       for(let k=0;k<5;k++)box(trace,cx,(k-2)*.335,.04,1.31,.008,.003);
     }
+    part('frame');
     // Whip aerials, feed mounts and an upper instrument deck.
     tube(alloy,[s*.30,.43,-1.24],[s*.39,.72,-1.32],.048,.029);
     tube(titanium,[s*.39,.72,-1.32],[s*.72,1.24,-1.65],.014,.008);
@@ -123,6 +131,7 @@ function buildSatellite(){
     box(light,0,s*.45,1.49,.82,.072,.073);
     for(let i=-2;i<3;i++)rivet(s*.441,i*.146,1.535,.011,black);
   }
+  part('camera');
   for (const [z,r,d,m] of [[1.53,.39,.07,rubber],[1.59,.355,.075,white],[1.68,.337,.14,shadow],
        [1.75,.349,.045,edge],[1.79,.311,.055,rubber],[1.825,.266,.027,panel],[1.845,.225,.022,black]]){
     tube(m,[0,0,z-d/2],[0,0,z+d/2],r,r,64);
@@ -132,27 +141,62 @@ function buildSatellite(){
   bulb.scale(1,1,.48);add(bulb,glass,0,0,1.839);
   rivet(-.057,.075,1.924,.028,led);
   rivet(-.092,.037,1.922,.012,led);
+  part('frame');
   rivet(.313,.307,1.536,.024,ember);
   for(const s of [-1,1]){
     box(black,s*.53,.03,.87,.031,.56,.5);
     for (let k=0;k<3;k++)box([metal(0x10acf4),white,metal(0x18ba74)][k],s*.551,.124-k*.086,.87,.01,.078,.38);
     for(let j=0;j<3;j++)rivet(s*.535,-.302,.72+j*.14,.023,j?alloy:led);
   }
+  part('battery');
+  box(shadow,0,0,0,.72,.15,.95);
+  for (const s of [-1,1]){
+    tube(metal(0xe78232),[.175*s,.19,-.425],[.175*s,.19,.425],.15,.15,28);
+    tube(light,[.175*s,.19,.42],[.175*s,.19,.46],.12,.12,24);
+    tube(black,[.175*s,.19,.46],[.175*s,.19,.48],.055);
+  }
+  part('board');
+  box(metal(0x118870),0,0,0,.86,.07,.89);
+  box(black,0,.071,0,.33,.08,.33);
+  for(const s of [-1,1]){
+    for(let j=-3;j<=3;j++){
+      box(copper,j*.092,.08,s*.362,.043,.104,.064);
+      box(white,s*.33,.084,j*.089,.081,.069,.045);
+    }
+  }
   const group=new T.Group();
+  for(const [name,batches] of groups){
+    const piece=new T.Group();
+    piece.name=name;
+    group.add(piece);
   for (const [m,geometries] of batches){
     const shape=mergeGeometries(geometries);
-    group.add(new T.Mesh(shape,m));
+    piece.add(new T.Mesh(shape,m));
     geometries.forEach(g=>g.dispose());
+  }
   }
   return group;
 }
 
-function start(){
+function start(canvas,area,detail=false){
+  const offsets={frame:[0,0,0],left:[-.97,0,0],right:[.97,0,0],camera:[0,0,1.6],battery:[0,-1.32,.4],board:[0,1.66,0]};
+  const lens=document.querySelector('#lens');
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(28,1,.1,100);
   const model=buildSatellite();
   scene.add(model);
+  const accent=new T.MeshBasicMaterial({color:0xffc17a});
+  const pins=[];
+  if(detail){
+    for (const part of model.children){
+      if(part.name==='frame')continue;
+      const sphere=new T.Mesh(new T.SphereGeometry(.085,12,8),accent);
+      const center=new T.Box3().setFromObject(part).getCenter(new T.Vector3());
+      sphere.position.copy(center);sphere.position.y+=part.name==='battery'?-.48:part.name==='camera'?.58:part.name==='board'?.4:.96;
+      part.add(sphere);pins.push(sphere);
+    }
+  }
   scene.add(new T.HemisphereLight(0xeaf4ff,0xb4bbff,1.9));
   for(const [x,y,z,intensity,color] of [[-3,6,3,3.4,0xffebcd],[2,2,-3,4.2,0x98c9ff],[-1,-3,1,1.85,0xff9966],[5,.4,4,1.5,0xfff4cf]]){
     const l=new T.DirectionalLight(color,intensity);l.position.set(x,y,z);scene.add(l);
@@ -160,13 +204,30 @@ function start(){
   let active=false, frame=0, t=0, then=0, pointer=null;
   const def={x:.43,y:-.59,z:-.21};
   const rot={...def};
-  let free=true;
+  let free=!detail;
+  if(detail){
+    const spread=document.querySelector('#explode');
+    function separate(){
+      const k=Number(spread.value)/100;
+      for(const part of model.children){
+        part.position.fromArray(offsets[part.name]).multiplyScalar(k);
+        if(part.name==='board')part.rotation.x=.55*k;
+      }
+      for(const marker of pins){
+        const pick=document.querySelector('[data-part][aria-pressed=true]').dataset.part;
+        marker.visible=k>.52&&(pick===marker.parent.name||(pick==='arrays'&&['left','right'].includes(marker.parent.name)));
+      }
+    }
+    spread.addEventListener('input',()=>{separate();resize()});
+    area.addEventListener('selection',()=>{separate();paint()});
+    separate();
+  }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     renderer.setSize(w,h,false);
     camera.aspect=w/h;
-    camera.position.z=Math.max(11.2,16.65/camera.aspect);
+    camera.position.z=detail?Math.max(15.6,21/camera.aspect):Math.max(11.2,16.65/camera.aspect);
     camera.updateProjectionMatrix();
     paint();
   }
@@ -175,6 +236,14 @@ function start(){
     model.rotation.set(rot.x+.04*a,rot.y+.09*a,rot.z+.018*a,'ZXY');
     model.position.y=a*.062;
     renderer.render(scene,camera);
+    if(!detail){
+      const eye=new T.Vector3(0,0,1.9).applyMatrix4(model.matrixWorld);
+      const front=new T.Vector3(0,0,1).applyQuaternion(model.quaternion);
+      lens.hidden=front.dot(camera.position.clone().sub(eye).normalize())<.12;
+      eye.project(camera);
+      lens.style.left=(eye.x+1)*50+'%';
+      lens.style.top=(1-eye.y)*50+'%';
+    }
   }
   function run(now){
     frame=0;
@@ -204,18 +273,28 @@ function start(){
   });
   canvas.onlostpointercapture=()=>{pointer=null;};
   function reset(){
-    Object.assign(rot,def);free=true;paint();resume();
+    Object.assign(rot,def);free=!detail;paint();resume();
   }
   canvas.addEventListener('keydown',e=>{
     const keys={ArrowLeft:[-.22,0],ArrowRight:[.22,0],ArrowUp:[0,-.19],ArrowDown:[0,.19]};
     if(e.key==='Home'){e.preventDefault();reset();}
     else if(keys[e.key]){e.preventDefault();rotate(...keys[e.key]);}
   });
-  area.querySelector('button').onclick=reset;
+  if(!detail)document.querySelector('#reset').onclick=reset;
   canvas.addEventListener('webglcontextlost',()=>area.classList.remove('live'));
   canvas.addEventListener('webglcontextrestored',()=>{resize();area.classList.add('live')});
   resize();
   area.classList.add('live');
 }
 
-try{start()}catch(e){console.warn('Showing static CubeSat preview.',e.message)}
+try{start(canvas,area)}catch(e){console.warn('Showing static CubeSat preview.',e.message)}
+
+document.querySelector('#model').addEventListener('inspect',e=>{
+  const area=e.currentTarget;
+  try{start(area.querySelector('canvas'),area,true)}
+  catch{
+    area.querySelector('canvas').hidden=true;
+    area.querySelector('img').hidden=false;
+    document.querySelector('#lab .controls').hidden=true;
+  }
+},{once:true});
