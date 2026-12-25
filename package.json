@@ -1,0 +1,11 @@
+{
+  "name": "abdulbosit-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/satellite.js --bundle --minify --format=iife --target=es2020 --outfile=assets/satellite.js",
+    "start": "esbuild --serve=127.0.0.1:4281 --servedir=."
+  },
+  "dependencies": { "three": "0.188.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

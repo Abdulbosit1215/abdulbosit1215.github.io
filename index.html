@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070e1c">
+  <title>Abdulbosit · AI tools and Earth observation</title>
+  <meta name="description" content="I'm Abdulbosit, creator of VibeStudio and team lead at COSMONOVA. Explore my work in coding tools, satellite imagery and hardware in Uzbekistan.">
+  <link rel="canonical" href="https://abdulbosit1215.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abdulbosit1215.github.io/">
+  <meta property="og:title" content="Abdulbosit · AI tools and Earth observation">
+  <meta property="og:description" content="Rotate a CubeSat, compare satellite images of New Tashkent and see how I built VibeStudio.">
+  <meta property="og:image" content="https://abdulbosit1215.github.io/assets/portfolio.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Abdulbosit’s CubeSat concept above an illustrated Tashkent skyline at sunset.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+  <script src="assets/satellite.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
+  <symbol id="aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3v18L21 12Z"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.57v-2.26C5.8 21.32 5 19.2 5 19.2c-.54-1.37-1.32-1.76-1.32-1.76-1.07-.74.08-.72.08-.72 1.19.08 1.82 1.22 1.82 1.22 1.05 1.82 2.76 1.29 3.44 1 .11-.77.41-1.3.75-1.6-2.63-.29-5.39-1.31-5.39-5.83 0-1.29.46-2.34 1.21-3.16-.12-.29-.52-1.5.12-3.13 0 0 .99-.32 3.24 1.21A11.6 11.6 0 0 1 12 6.03c1 0 2 .14 2.94.4 2.24-1.53 3.22-1.21 3.22-1.21.65 1.63.24 2.84.12 3.13a4.58 4.58 0 0 1 1.2 3.16c0 4.53-2.76 5.53-5.39 5.83.43.37.8 1.09.8 2.19v3.3c0 .29.21.68.82.57A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+  <symbol id="turn" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18m-9-9v18"/></symbol>
+</svg>
+<header class="sky" id="home">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="mark" href="#home" aria-label="Abdulbosit, home"><img width="56" height="48" src="assets/mark.svg" alt=""></a>
+      <div class="location"><svg class="icon"><use href="#aim"/></svg>Tashkent, UZ <time id="clock"></time></div>
+      <div class="jump"><a href="#projects">Projects</a><a href="#workshop">Workshop</a><a href="#notes">Field notes</a></div>
+      <a class="contact-link" href="#contact">Get in touch <svg class="icon"><use href="#out"/></svg></a>
+      <button id="menu" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </nav>
+    <div class="hero">
+      <div class="intro">
+        <h1><span>Salom, I’m</span>Abdulbosit<span class="dot">.</span></h1>
+        <p>I build tools for AI coding agents and use satellite images to track how my city is changing.</p>
+        <div class="actions">
+          <a class="primary" href="#projects">Explore my work <svg class="icon"><use href="#down"/></svg></a>
+          <a class="git" href="https://github.com/Abdulbosit1215"><svg class="icon"><use href="#git"/></svg> GitHub <svg class="icon"><use href="#out"/></svg></a>
+        </div>
+      </div>
+      <figure id="spacecraft">
+        <img src="assets/cubesat.png" alt="Three-unit CubeSat concept with gold thermal foil, a camera and two blue solar arrays." width="780" height="550">
+        <canvas width="780" height="550" tabindex="0" aria-label="3D CubeSat concept. Drag or use the arrow keys to rotate, and Home to reset." role="group"></canvas>
+        <figcaption><span>3U CubeSat concept</span><button title="Reset view" aria-label="Reset CubeSat rotation"><svg class="icon"><use href="#turn"/></svg></button><span class="tip">Drag to rotate</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+<main>
+<section id="projects" class="wrap section">
+  <div class="section-title"><h2>Selected work</h2><a href="https://github.com/Abdulbosit1215?tab=repositories">All repositories <svg class="icon"><use href="#out"/></svg></a></div>
+  <article class="project" id="vibestudio">
+    <button class="scene movie" id="watch" aria-label="Watch the VibeStudio demo, one minute eight seconds">
+      <img src="assets/vibestudio.png" width="1440" height="900" alt="A red feedback pin highlights the Start free button in the VibeStudio editor.">
+      <span class="watch"><svg class="icon"><use href="#play"/></svg>Watch demo <time>1:08</time></span>
+    </button>
+    <div class="copy">
+      <p class="meta">01 <i></i> Developer tools</p>
+      <h3>VibeStudio</h3>
+      <p>“Change this button” is easy to say when you can point. I built a local editor that sends your coding agent the selected element, its styles and a screenshot.</p>
+      <p class="tech">TypeScript · React · MCP</p>
+      <div class="links"><a href="https://github.com/Abdulbosit1215/VibeStudio#install">Install VibeStudio <svg class="icon"><use href="#out"/></svg></a><a href="#resize">Read the bug fix</a></div>
+    </div>
+  </article>
+  <article class="project reverse" id="cosmonova">
+    <div class="scene imagery">
+      <div class="compare" id="comparison">
+        <img class="early" src="assets/CHG-0012-2023.jpg" alt="Bare site in August 2023">
+        <img class="late" src="assets/CHG-0012-2025.jpg" alt="Stadium outline in August 2025">
+        <span class="year">2023</span><span class="year">2025</span>
+        <span class="sliderline"><b>‹ ›</b></span>
+        <input type="range" min="0" max="100" value="40" aria-label="Compare the 2023 and 2025 images">
+      </div>
+      <div class="places" role="group" aria-label="Site">
+        <button data-site="0012" aria-pressed="true">Stadium</button>
+        <button data-site="0009" aria-pressed="false">Sports complex</button>
+        <button data-site="0003" aria-pressed="false">City block</button>
+      </div>
+      <small>Contains modified Copernicus Sentinel data (2023, 2025).</small>
+    </div>
+    <div class="copy">
+      <p class="meta">02 <i></i> Earth observation</p>
+      <h3>COSMONOVA</h3>
+      <p>I led our team in Uzspace Challenge 2. We compared Sentinel-2 images across 527 km² of New Tashkent and ranked 1,985 places for human review.</p>
+      <p class="tech">Python · Sentinel-2 · Leaflet</p>
+      <div class="links"><a id="map-link" href="https://frontend-amber-beta-80.vercel.app/#CHG-0012">Open the map <svg class="icon"><use href="#out"/></svg></a><a href="https://github.com/Abdulbosit1215/cosmonova-construction-review">Source code <svg class="icon"><use href="#out"/></svg></a></div>
+    </div>
+  </article>
+  <article class="project" id="hybrid">
+    <div class="scene layers">
+      <div class="film" id="film">
+        <div id="landscape"></div>
+        <span id="film-text">ORBIT</span>
+      </div>
+      <div class="places" role="group" aria-label="Layer preview">
+        <button data-layer="both" aria-pressed="true">Composite</button>
+        <button data-layer="art" aria-pressed="false">Motion</button>
+        <button data-layer="type" aria-pressed="false">Text</button>
+      </div>
+      <small>Interactive illustration of the two rendering layers.</small>
+    </div>
+    <div class="copy">
+      <p class="meta">03 <i></i> Motion design</p>
+      <h3>Hybrid SVG Video</h3>
+      <p>Interpolating frames can bend fast-moving letters. My renderer smooths the SVG background with RIFE and draws the text separately at 60 fps.</p>
+      <p class="tech">Python · RIFE · FFmpeg</p>
+      <div class="links"><a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO/blob/main/assets/hero_comparison.gif">Compare renders <svg class="icon"><use href="#out"/></svg></a><a href="#timings">See the timings</a></div>
+    </div>
+  </article>
+</section>
+<section id="workshop" class="workshop section">
+  <div class="wrap">
+    <div class="section-title"><h2>In the workshop</h2><span>Concept illustrations</span></div>
+    <div class="drawings">
+      <figure><img src="assets/shell.svg" width="360" height="246" alt="Concept drawing of a streamlined race car shell"><figcaption><h3>Carbon-fibre shell</h3><p>My team and I built a lightweight car shell for the Shell Eco-marathon.</p></figcaption></figure>
+      <figure><img src="assets/cnc.svg" width="360" height="246" alt="Illustration of a CNC machine with a moving spindle"><figcaption><h3>MyCNC</h3><p>A CNC machine I’m building to turn digital drawings into physical parts.</p></figcaption></figure>
+      <figure><img src="assets/printer.svg" width="360" height="246" alt="Illustration of a 3D printer building up layers"><figcaption><h3>PRINTCHI</h3><p>A project to connect people in Uzbekistan with local 3D printing services.</p></figcaption></figure>
+      <figure><img src="assets/spool.svg" width="360" height="246" alt="Illustration of a filament spool"><figcaption><h3>Smart Spool</h3><p>A filament project I’m developing for my 3D printing workflow.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+<section id="notes" class="wrap section notes">
+  <h2>Field notes</h2>
+  <details id="resize">
+    <summary><span>VibeStudio</span><strong>Why a phone screenshot came with desktop CSS</strong><svg class="icon"><use href="#plus"/></svg></summary>
+    <div><p>In version 0.5.5, you could select a button in a desktop preview, switch to a phone and send the pin to your agent. The screenshot showed a narrow screen. The font size still came from the wide one.</p><p>The button was the same DOM element, but the media query had changed. In 0.5.6, the editor refreshes the selected styles when the preview resizes and reads them again at capture time. This keeps the image and the measurements together.</p><a href="https://github.com/Abdulbosit1215/VibeStudio/issues/6">Read the original report <svg class="icon"><use href="#out"/></svg></a></div>
+  </details>
+  <details id="evidence">
+    <summary><span>COSMONOVA</span><strong>What the red outline around the stadium tells us</strong><svg class="icon"><use href="#plus"/></svg></summary>
+    <div><p>At CHG-0012, the oval around a pitch is easy to spot in the August 2025 image. In August 2023, that same patch looked like bare ground. Our pipeline flagged 2.17 hectares of change. That number is the area of the detected patch, so it can differ from the actual stadium footprint.</p><p>Fields change too. A crop can disappear between two summer images, which is why a spring view and a human reviewer matter. On a small check, the pipeline caught seven of ten known changes and left ten unchanged locations unflagged. Six more locations were uncertain.</p><a href="https://github.com/Abdulbosit1215/cosmonova-construction-review#limitations">Explore the limitations <svg class="icon"><use href="#out"/></svg></a></div>
+  </details>
+  <details id="timings">
+    <summary><span>Hybrid SVG Video</span><strong>When drawing more frames was faster</strong><svg class="icon"><use href="#plus"/></svg></summary>
+    <div><p>I compared two ways to render the same three-second 1080p clip on a GTX 1650. Drawing all 180 frames took 28.64 seconds. Drawing 72 frames and asking RIFE to fill the gaps took 37.66 seconds.</p><p>For that scene, interpolation added just over nine seconds to the total. Before choosing a rendering mode, I’d time a short section on the machine that will render the final film.</p><a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO#benchmarks">See the benchmark <svg class="icon"><use href="#out"/></svg></a></div>
+  </details>
+</section>
+<section id="timeline" class="wrap path">
+  <div><h2>Road to orbit</h2><p>One day I want to launch a CubeSat from Uzbekistan and bring home an image of Tashkent.</p><a href="https://github.com/Abdulbosit1215#launch-a-cubesat">Play my launch game <svg class="icon"><use href="#out"/></svg></a></div>
+  <ol>
+    <li><time>2022</time><span>Early web projects with Django and JavaScript</span></li>
+    <li><time>2025</time><span>Telegram bots, including a delivery bot in Uzbek</span></li>
+    <li><time>2026</time><span>VibeStudio, Hybrid SVG Video and the New Tashkent pilot</span></li>
+    <li><time>Ahead</time><span>A 3U satellite with an Earth-facing camera</span></li>
+  </ol>
+</section>
+</main>
+<footer id="contact">
+  <div class="wrap">
+    <div><h2>Let’s work together<span>.</span></h2><p>I’d love to meet people working on coding agents, Earth observation, robotics or small satellites.</p>
+    <div class="actions"><a class="primary" href="https://x.com/Abdulbosit1215">Say hello on X <svg class="icon"><use href="#out"/></svg></a><a class="git" href="https://github.com/Abdulbosit1215/VibeStudio/discussions">VibeStudio discussions <svg class="icon"><use href="#out"/></svg></a></div></div>
+    <img src="assets/first-light.svg" width="170" height="170" alt="First Light, a souvenir patch from my simulated flight over Tashkent">
+    <div class="signoff">Abdulbosit · Tashkent, Uzbekistan <a href="#home">Back to top ↑</a></div>
+  </div>
+</footer>
+<dialog aria-labelledby="video-title">
+  <div><strong id="video-title">VibeStudio demo</strong><button id="close" aria-label="Close demo">×</button></div>
+  <video controls playsinline preload="none" poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough"></video>
+  <details><summary>What happens in the demo?</summary><p>Open a project, pin a change on the page and press Show my agent. The agent can inspect the selector, styles and screenshot, update the source and show the result in the editor. The same workflow works with a frame on a video timeline.</p></details>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 360"><defs>
+<linearGradient id="sky" x2=".1" y2="1">
+<stop stop-color="#071333"/><stop offset=".4" stop-color="#363d86"/><stop offset=".75" stop-color="#ef7890"/><stop offset="1" stop-color="#ffd575"/></linearGradient>
+<pattern id="stars" patternUnits="userSpaceOnUse" width="201" height="89"><path d="M15 12h.1M144 68h.1M32 71h.1M88 24h.1M56 49h.1M191 13h.1M183 42h.1M110 83h.1" stroke-width="2.2" stroke-linecap="round" stroke="#aed7ff" opacity=".71"/></pattern></defs>
+<style>@media(prefers-reduced-motion:no-preference){.near{animation:slide 8s ease-in-out infinite alternate}.sun{animation:rise 10s ease-in-out infinite alternate}.comet{animation:fly 7s ease-in infinite}}@keyframes slide{from{transform:translateX(-42px)}to{transform:translateX(42px)}}@keyframes rise{to{transform:translateY(-62px)}}@keyframes fly{0%,76%{opacity:0;transform:translate(524px,5px)}80%{opacity:1}92%,100%{opacity:0;transform:translate(120px,143px)}}</style>
+<rect width="660" height="360" fill="url(#sky)"/><rect width="660" height="185" fill="url(#stars)"/>
+<path class="comet" d="M0 0L71 -24" stroke="#fff6db" stroke-width="2"/>
+<circle class="sun" cx="460" cy="286" r="80" fill="#ffe2ac"/>
+<path d="M0 165L39 202L84 174L133 226L171 221L246 291L312 230L341 262L395 285L448 306L492 266L505 272L583 180L617 202L660 166V360H0Z" fill="#634879"/>
+<path d="M39 202L84 174L133 226L97 208L95 230L78 195ZM253 284L312 230L341 262L319 256L322 270L305 246ZM505 272L583 180L617 202L580 192L552 246L555 218Z" fill="#daa1ab"/>
+<path fill="#383563" d="M0 209L56 252L114 234L233 301L315 285L435 318L660 220V360H0Z"/>
+<path class="near" fill="#121d3d" d="M-70 193L39 252L112 290L164 284L268 333L339 342L451 319L489 321L537 288L568 299L730 223V378H-70Z"/></svg>
