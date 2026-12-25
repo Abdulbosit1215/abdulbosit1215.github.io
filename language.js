@@ -1,5 +1,61 @@
 const uz=new URLSearchParams(location.search).get('lang')==='uz';
 const translations={
+  "Explore Tashkent from orbit": "Toshkentni orbitadan ko‘ring",
+  "Reset view": "Boshlang‘ich ko‘rinish",
+  "Build journal": "Loyiha kundaligi",
+  "Bonus D": "Qo‘shimcha D",
+  "Two circles": "Ikki doira",
+  "A white wedge": "Oq uchburchak",
+  "A blue square": "Ko‘k kvadrat",
+  "Open postcard": "Otkritkani ochish",
+  "Trace an orbit": "Orbita bo‘ylab parvoz",
+  "Inspect the letters": "Harflarni tekshirish",
+  "Draw your initials (A–Z)": "Bosh harflaringizni kiriting (A–Z)",
+  "Trace the letters": "Harflarni chizish",
+  "Simulated engraving": "O‘yma naqsh simulyatsiyasi",
+  "Remaining filament (g)": "Qolgan filament (g)",
+  "Diameter (mm)": "Diametr (mm)",
+  "Density (g/cm³)": "Zichlik (g/cm³)",
+  "Would you flag VAL-02?": "VAL-02 nuqtasini tekshirarmidingiz?",
+  "The site looked green in spring. By August its surface had changed. The optical model gave little support for construction.": "Bahorda bu joy yam-yashil edi. Avgustga kelib yer yuzasi o‘zgardi. Optik model qurilish belgilarini deyarli topmadi.",
+  "Review it": "Tekshirish",
+  "Skip it": "O‘tkazib yuborish",
+  "Check the validation row": "Tekshiruv natijasini ko‘rish",
+  "25 Dec 2026": "25 dek 2026",
+  "Can my own tool capture this site?": "O‘zim yaratgan vosita bu saytni suratga ola oladimi?",
+  "I sent the published portfolio to ScreenShot. Chromium returned a 1,280 × 6,329 PNG, including the workshop and the three satellite targets.": "ScreenShot’ga sayt manzilini yubordim. Chromium ustaxona va uchta nishonni ham qamrab olgan 1 280 × 6 329 pikselli PNG rasm qaytardi.",
+  "Open the original capture": "Asl suratni ochish",
+  "24 Dec 2026": "24 dek 2026",
+  "One pin, two screen sizes": "Bitta belgi, ikki xil ekran",
+  "A resized preview kept the old desktop styles. In VibeStudio 0.5.6 I read them again when the preview changes and when the agent gets the pin.": "Ekran kichrayganda ham kompyuterga mos uslublar saqlanib qolardi. VibeStudio 0.5.6 da o‘lcham o‘zgarganda va belgi agentga yuborilganda uslublar qayta o‘qiladi.",
+  "Reproduce the bug": "Xatoni sinab ko‘rish",
+  "13 Dec 2026": "13 dek 2026",
+  "When fewer frames took longer": "Kamroq kadr ko‘proq vaqt olganida",
+  "On the same three-second clip, interpolation added 9.02 seconds to the render. I kept the type on its own layer so I could test its edges separately.": "Uch soniyalik lavhani interpolatsiya bilan tayyorlash 9,02 soniya ko‘proq vaqt oldi. Harflar qirrasini tekshirish uchun matnni alohida qatlamda qoldirdim.",
+  "Which changed most?": "Qayerda o‘zgarish eng katta?",
+  "Choose all three from largest to smallest.": "Uchta joyni maydoniga qarab kattadan kichikka tanlang.",
+  "Clear": "Tozalash",
+  "Correct! A covers 4.57 ha, C covers 4.17 ha and B covers 2.17 ha.": "To‘g‘ri! A — 4,57 ga, C — 4,17 ga va B — 2,17 ga.",
+  "Try bonus target D": "D nishonini sinash",
+  "First Light postcard": "First Light otkritkasi",
+  "New Tashkent survey, three sites. Blue roofs 4.57 ha, stadium 2.17 ha, city block 4.17 ha.": "Yangi Toshkentdagi uch joy. Ko‘k tomlar 4,57 ga, stadion 2,17 ga, yangi mavze 4,17 ga.",
+  "Compare all three sites": "Uchala joyni solishtirish",
+  "Save postcard ↓": "Otkritkani saqlash ↓",
+  "Before fix": "Tuzatishdan oldin",
+  "Fixed": "Tuzatilgan",
+  "Switch width": "Kenglikni almashtirish",
+  "Single-layer and two-layer render of Razor Sharp": "Razor Sharp so‘zlarining bir va ikki qatlamli tasviri",
+  "Matched crops of both renders": "Har ikki tasvirdagi bir xil soha",
+  "Move the magnifier": "Lupani suring",
+  "Frame 16 of the comparison GIF. The GIF is compressed. The crops follow the same word.": "Siqilgan GIF faylining 16-kadri. Lupa ikkala tasvirdagi bir xil so‘zni ko‘rsatadi.",
+  "Over Tashkent": "Toshkent uzra",
+  "Simulated satellite ground track crossing Tashkent": "Sun’iy yo‘ldoshning Toshkent ustidan o‘tish simulyatsiyasi",
+  "Seconds from overhead": "Shahar ustidan o‘tishiga nisbatan vaqt (s)",
+  "Play pass": "Parvozni boshlash",
+  "Overhead": "Shahar ustida",
+  "Illustrative circular orbit at 520 km, inclined 51.6°. The grid shows latitude and longitude. This is a simulation.": "520 km balandlikdagi 51,6° qiya aylana orbita simulyatsiyasi. To‘r geografik kenglik va uzunlikni ko‘rsatadi.",
+  "Bare site in August 2023": "2023-yil avgustidagi ochiq maydon",
+  "Stadium outline in August 2025": "2025-yil avgustidagi stadion chegarasi",
   "Skip to projects": "Loyihalarga o‘tish",
   "Explore the portfolio": "Portfolio bo‘limlari",
   "Back to top": "Yuqoriga",
@@ -185,8 +241,8 @@ if(uz){
     const key=n.data.trim();
     if(Object.hasOwn(translations,key))n.data=n.data.replace(key,translations[key]);
   }
-  for(const el of document.querySelectorAll('[aria-label],[alt]')){
-    for(const attr of ['aria-label','alt']){
+  for(const el of document.querySelectorAll('[aria-label],[alt],[title]')){
+    for(const attr of ['aria-label','alt','title']){
       const key=el.getAttribute(attr);
       if(Object.hasOwn(translations,key))el.setAttribute(attr,translations[key]);
     }
