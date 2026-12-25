@@ -3,35 +3,12 @@ const all=q=>Array.from(document.querySelectorAll(q));
 const en=(a,b)=>uz?b:a;
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit'});
 const home=$('#home');
-const modes=['day','sunset','night','auto'];
 const motionOK=matchMedia('(prefers-reduced-motion: no-preference)');
-let light='auto';
-// Preview choices are local to this visit. The clock always shows real city time.
-function setLight(mode){
-  light=mode;
-  updateClock();
-}
-function updateClock(){
-  const now=clock.format(new Date()),hour=Number(now.slice(0,2));
-  const time=$('#clock');
-  time.dateTime=now;
-  time.textContent=now;
-  const auto=hour<6||hour>=20?'night':hour<8||hour>=17?'sunset':'day';
-  const sky=light==='auto'?auto:light;
-  if(home.dataset.light!==sky)home.dataset.light=sky;
-  $('#sky-modes').style.setProperty('--slot',modes.indexOf(light));
-  for(const b of all('[data-mode]')){
-    b.title=b.getAttribute('aria-label');
-    b.setAttribute('aria-pressed',String(light===b.dataset.mode));
-  }
-  const current=$('[data-mode='+sky+']').title;
-  $('#light').title=en('Change sky','Osmonni almashtirish')+' · '+current;
-  $('#light').setAttribute('aria-label',en('Tashkent','Toshkent')+' '+now+' · '+$('#light').title);
-}
-$('#light').onclick=()=>setLight(modes[(modes.indexOf(home.dataset.light)+1)%3]);
-all('[data-mode]').forEach(b=>b.onclick=()=>setLight(b.dataset.mode));
-updateClock();setInterval(updateClock,20000);
-requestAnimationFrame(()=>requestAnimationFrame(()=>home.classList.add('sky-ready')));
+// Storage is optional, including in private windows and offline previews.
+const memory={
+  read(key){try{return sessionStorage.getItem("tashkent.v2."+key)||""}catch{return ""}},
+  write(key,value){try{sessionStorage.setItem("tashkent.v2."+key,value)}catch{}}
+};
 const menu=$('#menu');
 function reveal(el){
   if(!motionOK.matches||!el.animate)return;
@@ -46,7 +23,7 @@ document.addEventListener('click',e=>{if(!menu.contains(e.target))nav(false)});
 document.addEventListener('focusin',e=>{if(!menu.contains(e.target)&&!$('#links').contains(e.target))nav(false)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){nav(false);menu.focus()}
-  else if(e.key==='Escape'&&!$('#scene').hidden)leaveFlight();
+  else if(e.key==='Escape'&&!$('#scene').hidden&&!document.querySelector('dialog[open]'))leaveFlight();
 });
 const video=$('video');
 $('#watch').onclick=()=>{
@@ -114,103 +91,6 @@ const siteChoice=choices('[data-site]',button=>{
   if(!routing)history.replaceState(null,'','#site-'+code);
 });
 images($('#comparison'),'0012',40);
-let flightOrigin;
-for(const entry of all('a[href^="#flight-"],#lens')){
-  entry.addEventListener('click',()=>{flightOrigin=entry});
-}
-function leaveFlight(){
-  location.hash=flightOrigin?.closest('#first-light')?'first-light':'home';
-}
-let target='B';
-function showFlight(t){
-  if($('#capture .compare').dataset.code)reveal($('#capture .panel'));
-  $('#back').textContent=flightOrigin?.closest('#first-light')?en('← All sites','← Barcha joylar'):'← CubeSat';
-  target=t;
-  const [code,area,title,hint,description]=locations[t];
-  all('[data-id]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===t)));
-  $('#map').href=images($('#capture .compare'),code,29);
-  $('#site').textContent=en('Target ','Nishon ')+t+' · CHG-'+code;
-  $('#result h2').textContent=title;
-  $('#why').textContent=description+' '+en('The red outline marks '+area+' hectares of change flagged by COSMONOVA for review.','Qizil chiziq COSMONOVA tekshirish uchun belgilagan '+area+' gektar o‘zgarishni ko‘rsatadi.');
-  $('#hint').textContent='';$('#quiz').hidden=false;$('#result').hidden=true;
-  all('[data-choice]').forEach(b=>b.removeAttribute('data-wrong'));
-  $('#quiz h2').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
-}
-function change(t){if(location.hash==='#flight-'+t)showFlight(t);else location.hash='flight-'+t}
-$('#lens').onclick=()=>change('B');
-$('#back').onclick=leaveFlight;
-const surveyed=new Set();
-function surveyProgress(){
-  const count=surveyed.size;
-  const total=Object.values(locations).reduce((sum,location)=>sum+Number(location[1]),0).toFixed(2);
-  const status=count===3
-    ?en('All three sites reviewed. COSMONOVA flagged '+total+' ha of change across them.',
-      'Uchala joy tekshirildi. COSMONOVA jami '+total.replace('.',',')+' ga o‘zgarishni belgiladi.')
-    :en(count+' of 3 sites reviewed','3 joydan '+count+' tasi tekshirildi');
-  for(const label of all('.survey-progress'))label.textContent=count?status:'';
-  for(const [id,[code]] of Object.entries(locations)){
-    const solved=surveyed.has(id);
-    const item=$('.strip a[href="#flight-'+id+'"]');
-    const button=$('[data-id="'+id+'"]');
-    const alt=en('Target ','Nishon ')+id+(solved?en(', reviewed',', tekshirildi'):'');
-    button.setAttribute('aria-label',alt);
-    item.setAttribute('aria-label',alt+' · CHG-'+code);
-    item.classList.toggle('solved',solved);
-    button.classList.toggle('solved',solved);
-    const year=solved?2025:2023;
-    const img=item.querySelector('img');
-    img.src='assets/CHG-'+code+'-'+year+'.jpg';
-    item.querySelector('small').textContent=solved?'✓ 2025':'CHG-'+code;
-  }
-  $('#restart-survey').hidden=!count;
-  $('#next').textContent=count===3?en('View all three','Uchalasini ko‘rish'):en('Next site','Keyingi joy');
-}
-$('#restart-survey').onclick=()=>{
-  surveyed.clear();surveyProgress();$('.strip a').focus({preventScroll:true});
-};
-$('#next').onclick=()=>{
-  if(surveyed.size===3){location.hash='first-light';return}
-  const next=({A:'B',B:'C',C:'A'})[target];
-  change(surveyed.has(next)?Object.keys(locations).find(id=>!surveyed.has(id)):next);
-};
-all('[data-id]').forEach(b=>b.onclick=()=>change(b.dataset.id));
-all('[data-choice]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.choice!==target){b.setAttribute('data-wrong','');$('#hint').textContent=locations[target][3];return}
-  surveyed.add(target);surveyProgress();
-  $('#quiz').hidden=true;$('#result').hidden=false;$('#result h2').focus({preventScroll:true});
-  if($('#next').getBoundingClientRect().bottom>innerHeight)$('#next').scrollIntoView({block:'nearest'});
-});
-function route(initial=false){
-  const hash=location.hash.slice(1);
-  const flight=/^flight-([ABC])$/.exec(hash);
-  const site=/^site-(0009|0012|0003)$/.exec(hash);
-  const wasFlying=!$('#scene').hidden;
-  $('#scene').hidden=!flight;
-  for(const el of all('body > header,body > main,body > footer,body > .skip,#reading'))el.hidden=!!flight;
-  if(flight){showFlight(flight[1]);return}
-  let anchor=document.getElementById(hash);
-  if(site){
-    routing=true;siteChoice($('[data-site="'+site[1]+'"]'));routing=false;
-    anchor=$('#cosmonova');
-  }
-  if(anchor?.matches('.notes details'))anchor.open=true;
-  if(wasFlying||site||anchor?.matches('.notes details')){
-    if(wasFlying){
-      const destination=hash==='first-light'?$('.strip a[href="#flight-'+target+'"]'):flightOrigin;
-      (destination||$('.flight-link')).focus({preventScroll:true});
-      flightOrigin=null;
-    }
-    (anchor||$('#home')).scrollIntoView({behavior:initial||wasFlying?'instant':'auto'});
-  }
-}
-window.addEventListener('hashchange',()=>{
-  const changePage=/^#flight-[ABC]$/.test(location.hash)===$('#scene').hidden;
-  if(changePage&&motionOK.matches&&document.startViewTransition){
-    document.startViewTransition(()=>route());
-  }else route();
-});
-all('.links a[href^="#"],.line-btn[href^="#"]').forEach(a=>a.addEventListener('click',()=>{$(a.hash).open=true}));
-route(true);
 const partNotes={
  camera:en('The lens focuses light on an image sensor. First Light uses archived Sentinel-2 images.','Obyektiv yorug‘likni sensorga yo‘naltiradi. First Light Sentinel-2 arxiv tasvirlaridan foydalanadi.'),
  arrays:en('The folding panels convert sunlight into electricity to run the spacecraft and charge its battery.','Yig‘ma panellar quyosh nuridan elektr ishlab chiqaradi va akkumulyatorni quvvatlaydi.'),
@@ -240,7 +120,7 @@ function resetPin(){
   $('#instruction').textContent=en('Select the Launch button to pin a change.','O‘zgarishni belgilash uchun Launch tugmasini bosing.');
   pin.style.background='#9cc3ff';$('#apply').textContent=en('Apply change','Qo‘llash');color($('[data-color]'));
 }
-$('#try-pin').onclick=()=>{resetPin();$('#pin-demo').showModal()};
+$('#try-pin').onclick=()=>{resetPin();$('#pin-demo').showModal();$('#viewport').dispatchEvent(new Event('input'))};
 pin.onclick=()=>{
   if(applied)resetPin();
   pin.classList.add('pinned');$('#inspector').hidden=false;
@@ -285,6 +165,7 @@ all('[data-work]').forEach(b=>b.onclick=()=>{
   if(closed)return;
   const [stage,axis,text]=studies[name];
   $('#drawing').innerHTML=drawings[name];
+  benchTools(name);
   $('#stage').textContent=stage;$('#axis').textContent=axis;
   $('#bench-name').textContent=b.closest('figure').querySelector('h3').textContent;
   $('#bench-text').textContent=text;
@@ -295,7 +176,9 @@ all('[data-work]').forEach(b=>b.onclick=()=>{
   const bench=$('#bench');
   const center=()=>{
     if(document.activeElement===adjust&&b.getAttribute('aria-expanded')==='true'){
-      bench.scrollIntoView({block:'center'});
+      const fromProfile=location.hash==='#'+name;
+      const focusTool=fromProfile&&innerWidth<=720?$('#bench-name'):bench;
+      focusTool.scrollIntoView({block:focusTool===bench?'center':'start',behavior:fromProfile?'instant':'auto'});
     }
   };
   const opening=bench.getAnimations?.().find(a=>a.transitionProperty==='height');
@@ -322,7 +205,7 @@ function renderLog(data){
   }
 }
 renderLog(report);
-if(location.protocol!=='file:'){
+if(location.hostname==='abdulbosit1215.github.io'){
   fetch('https://raw.githubusercontent.com/Abdulbosit1215/Abdulbosit1215/main/activity/log.json',{referrerPolicy:'no-referrer'})
     .then(r=>r.ok?r.json():null).then(data=>{if(data&&data.checked>=report.checked)renderLog(data)}).catch(()=>{});
 }

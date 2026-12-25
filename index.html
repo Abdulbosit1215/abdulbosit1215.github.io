@@ -19,11 +19,16 @@
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="extras.css">
+  <link rel="stylesheet" href="flight.css">
   <script src="language.js" defer></script>
   <script src="activity.js" defer></script>
   <script src="drawings.js" defer></script>
   <script src="page.js" defer></script>
   <script src="explore.js" defer></script>
+  <script src="solar.js" defer></script>
+  <script src="postcard.js" defer></script>
+  <script src="workshop.js" defer></script>
+  <script src="mission.js" defer></script>
   <script src="assets/satellite.js" defer></script>
 </head>
 <body>
@@ -44,15 +49,17 @@
 <header class="sky" id="home">
   <div class="panorama" aria-hidden="true">
     <div class="horizon air"></div>
+    <div class="night-pass"><i></i><i></i></div>
     <div class="sun"></div>
     <div class="moon"><svg viewBox="0 0 80 80"><path fill="#fff3cd" d="M76 47A38 38 0 1 1 33 4 33 33 0 0 0 76 47Z"/></svg></div>
     <div class="horizon city"></div>
+    <div class="streetlights"><i></i><i></i><i></i></div>
   </div>
   <div class="wrap">
     <nav aria-label="Main">
       <a class="mark" href="#home" aria-label="Abdulbosit, home"><img width="56" height="48" src="assets/mark.svg" alt=""></a>
       <div class="lighting">
-        <button type="button" class="location" id="light"><span>Tashkent</span><time id="clock"></time></button>
+        <button type="button" class="location" id="light" aria-expanded="false" aria-controls="time-panel"><span>Tashkent</span> <time id="clock"></time></button>
         <div id="sky-modes" role="group" aria-label="Tashkent sky">
           <button data-mode="day" aria-label="Day"><svg class="icon"><use href="#day"/></svg></button>
           <button data-mode="sunset" aria-label="Sunset"><svg class="icon"><use href="#sunset"/></svg></button>
@@ -65,14 +72,22 @@
       <button id="language" lang="uz" title="O‘zbekcha">UZ</button>
       <a class="contact-link" href="#contact">Get in touch <svg class="icon"><use href="#down"/></svg></a>
     </nav>
+    <div id="time-panel" hidden>
+      <div class="time-tools"><label for="solar-time">Tashkent sky</label><output for="solar-time" id="chosen-time"></output>
+      <button id="shut-time" aria-label="Close">×</button></div>
+      <input type="range" min="0" max="1439" id="solar-time" value="720">
+      <div class="time-tools"><small id="sun-events"></small><button id="run-day"></button></div>
+      <button class="text-btn" id="live-time">Follow Tashkent time</button>
+    </div>
     <div class="hero">
       <div class="intro">
         <h1><span>Salom, I’m</span> Abdulbosit<span class="dot">.</span></h1>
         <p>I built VibeStudio for AI coding agents. I also lead COSMONOVA, where we use satellite images to track how Tashkent is changing.</p>
         <div class="actions">
           <a class="primary" href="#projects">Explore my work <svg class="icon"><use href="#down"/></svg></a>
-          <a class="flight-link" title="Explore Tashkent from orbit" href="#flight-B"><svg class="icon"><use href="#aim"/></svg> First Light</a>
+          <a class="flight-link" title="Explore Tashkent from orbit" href="#first-light"><svg class="icon"><use href="#aim"/></svg> First Light</a>
         </div>
+        <button id="time-hint" aria-controls="time-panel" aria-expanded="false"></button>
       </div>
       <figure id="spacecraft">
         <div class="rig">
@@ -83,6 +98,7 @@
         <figcaption><button id="reset" title="Reset view" aria-label="Reset CubeSat rotation"><svg class="icon"><use href="#turn"/></svg></button><span class="tip">Drag to rotate</span><button id="inspect">Inside the CubeSat <svg class="icon"><use href="#plus"/></svg></button></figcaption>
       </figure>
     </div>
+    <button id="drag-sun" tabindex="-1" aria-hidden="true" type="button"></button>
   </div>
 </header>
 <nav id="reading" aria-label="Explore the portfolio" inert>
@@ -98,6 +114,7 @@
         <a href="#more">More tools I’ve built</a>
         <a href="#workshop">In the workshop</a>
         <a href="#notes">Field notes</a>
+        <a href="#journal">Build journal</a>
         <a href="#activity">Project log</a>
         <a href="#first-light">First Light</a>
         <a href="#contact">Get in touch</a>
@@ -113,7 +130,7 @@
 <section id="scene" aria-label="First Light" hidden>
  <div class="wrap">
  <nav aria-label="First Light"><button id="back">← CubeSat</button>
- <span class="flight-title">First Light · <span>Simulated flight</span></span><div class="targets" role="group" aria-label="Choose a location"><button aria-label="Target A" data-id="A">A</button><button aria-label="Target B" data-id="B">B</button><button aria-label="Target C" data-id="C">C</button></div></nav>
+ <span class="flight-title">First Light · <span>Simulated flight</span></span><div class="targets" role="group" aria-label="Choose a location"><button aria-label="Target A" data-id="A">A</button><button aria-label="Target B" data-id="B">B</button><button aria-label="Target C" data-id="C">C</button><button aria-label="Bonus D" data-id="D" hidden>D</button></div></nav>
  <section id="capture">
  <figure>
  <div class="compare">
@@ -128,12 +145,13 @@
  <p>Drag the divider and look for a shape that only appears in the 2025 image.</p>
  <div id="answers" role="group" aria-label="Choose the new feature">
  <button data-choice="C">City block</button><button data-choice="B">Stadium</button><button data-choice="A">Blue roofs</button>
+ <button hidden data-extra data-choice="x1">Two circles</button><button hidden data-extra data-choice="D">A white wedge</button><button hidden data-extra data-choice="x2">A blue square</button>
  </div>
  <p id="hint" role="status"></p></div>
  <div id="result" hidden><img src="assets/first-light.svg" width="512" height="512" id="patch" alt="First Light mission patch earned"><a id="collect" download href="assets/first-light.svg">Save patch ↓</a>
  <h2 tabindex="-1"></h2><p id="why"></p>
  <div class="survey-progress" role="status"></div>
- <div class="actions"><a id="map" class="primary" target="_blank" rel="noopener">Open in COSMONOVA <svg class="icon"><use href="#out"/></svg></a><button id="next">Next site</button></div>
+ <div class="actions"><a id="map" class="primary" target="_blank" rel="noopener">Open in COSMONOVA <svg class="icon"><use href="#out"/></svg></a><button id="next">Next site</button><button id="post-result" class="text-btn" hidden>Open postcard</button></div>
  </div><button class="share" data-copy>Copy mission link</button></div></section>
  </div></section>
 <main>
@@ -149,13 +167,13 @@
     <li><time>2022</time><div><h3>My first web projects</h3><p>I used Django and JavaScript to build <a href="https://github.com/Abdulbosit1215/Music-player-in-django">a music player</a>.</p></div></li>
     <li><time>2025</time><div><h3>Telegram in Uzbek</h3><p>I built a <a href="https://github.com/Abdulbosit1215/Simple-Delivery-Bot">delivery bot</a> to let people browse a menu in Uzbek, Russian or English.</p></div></li>
     <li><time>2026</time><div><h3>From pixels to places</h3><p>I released VibeStudio and Hybrid SVG Video and led COSMONOVA’s New Tashkent pilot.</p></div></li>
-    <li><time>Ahead</time><div><h3>A camera on a 3U CubeSat</h3><p><button class="inspect-again">Explore the concept model</button></p></div></li>
+    <li><time>Ahead</time><div><h3>A camera on a 3U CubeSat</h3><p><button class="inspect-again">Explore the concept model</button> <button class="text-btn" id="orbit">Trace an orbit</button></p></div></li>
   </ol>
 </section>
 <section id="projects" class="wrap section">
   <div class="section-title"><h2>Selected work</h2><a href="https://github.com/Abdulbosit1215?tab=repositories">All repositories <svg class="icon"><use href="#out"/></svg></a></div>
   <article class="project" id="vibestudio">
-    <button class="scene movie" id="watch" aria-label="Watch the VibeStudio demo, one minute eight seconds">
+    <button class="scene movie" id="watch">
       <img src="assets/vibestudio.png" width="1440" height="900" alt="A red feedback pin highlights the Start free button in the VibeStudio editor.">
       <span class="watch"><svg class="icon"><use href="#play"/></svg>Watch demo <time>1:08</time></span>
     </button>
@@ -241,6 +259,7 @@
       </figure>
       <p class="tech">Python · RIFE · FFmpeg</p>
       <div class="links"><a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO/blob/main/assets/hero_comparison.gif">Compare renders <svg class="icon"><use href="#out"/></svg></a><a href="#timings">See the timings</a></div>
+      <button class="line-btn" id="inspect-type"><svg class="icon"><use href="#aim"/></svg> Inspect the letters</button>
     </div>
   </article>
   <section id="more" aria-labelledby="more-title">
@@ -277,6 +296,18 @@
       <div class="drawing" id="drawing"></div>
       <div><span id="stage" class="eyebrow"></span><h3 id="bench-name"></h3><p id="bench-text"></p>
         <label for="adjust" id="axis"></label><input id="adjust" type="range" min="0" max="100" value="35"><small>Concept study · Illustrative motion</small>
+        <div id="initials-lab" hidden>
+          <label for="initials">Draw your initials (A–Z)</label>
+          <input id="initials" type="text" autocomplete="off" maxlength="3" value="AT" spellcheck="false">
+          <button class="text-btn" id="draw-path">Trace the letters</button>
+          <svg id="engrave" role="img" aria-label="Simulated engraving" viewBox="0 0 360 104"></svg>
+        </div>
+        <div id="spool-lab" hidden>
+          <label for="mass">Remaining filament (g)</label><input id="mass" type="number" min="0" max="5000" value="250">
+          <label for="diameter">Diameter (mm)</label><input type="number" id="diameter" min="0.1" max="5" step=".01" value="1.75">
+          <label for="density">Density (g/cm³)</label><input id="density" type="number" min=".1" max="5" step=".01" value="1.24">
+          <output id="length" for="mass density diameter"></output>
+        </div>
       </div>
     </div>
   </div>
@@ -291,12 +322,32 @@
   </details>
   <details id="evidence">
     <summary><span>COSMONOVA</span><strong>What the red outline around the stadium tells us</strong><svg class="icon"><use href="#plus"/></svg></summary>
-    <div><p>At CHG-0012, the oval around a pitch is easy to spot in the August 2025 image. In August 2023, that same patch looked like bare ground. Our pipeline flagged 2.17 hectares of change. That number is the area of the detected patch, so it can differ from the actual stadium footprint.</p><p>Fields change too. A crop can disappear between two summer images, which is why a spring view and a human reviewer matter. On a small check, the pipeline caught seven of ten known changes and left ten unchanged locations unflagged. Six more locations were uncertain.</p><a href="https://github.com/Abdulbosit1215/cosmonova-construction-review#limitations">Explore the limitations <svg class="icon"><use href="#out"/></svg></a></div>
+    <div><p>At CHG-0012, the oval around a pitch is easy to spot in the August 2025 image. In August 2023, that same patch looked like bare ground. Our pipeline flagged 2.17 hectares of change. That number is the area of the detected patch, so it can differ from the actual stadium footprint.</p><p>Fields change too. A crop can disappear between two summer images, which is why a spring view and a human reviewer matter. On a small check, the pipeline caught seven of ten known changes and left ten unchanged locations unflagged. Six more locations were uncertain.</p><div id="review-example">
+      <h3>Would you flag VAL-02?</h3>
+      <p>The site looked green in spring. By August its surface had changed. The optical model gave little support for construction.</p>
+      <div class="places"><button data-verdict="review">Review it</button><button data-verdict="skip">Skip it</button></div>
+      <p id="explain" role="status" hidden></p>
+      <a href="https://github.com/Abdulbosit1215/cosmonova-construction-review/blob/main/outputs/validation_results.csv#L3">Check the validation row</a>
+    </div><a href="https://github.com/Abdulbosit1215/cosmonova-construction-review#limitations">Explore the limitations <svg class="icon"><use href="#out"/></svg></a></div>
   </details>
   <details id="timings">
     <summary><span>Hybrid SVG Video</span><strong>When drawing more frames was faster</strong><svg class="icon"><use href="#plus"/></svg></summary>
     <div><p>I compared two ways to render the same three-second 1080p clip on a GTX 1650. Drawing all 180 frames took 28.64 seconds. Drawing 72 frames and asking RIFE to fill the gaps took 37.66 seconds.</p><p>For that scene, interpolation added just over nine seconds to the total. Before choosing a rendering mode, I’d time a short section on the machine that will render the final film.</p><a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO#benchmarks">See the benchmark <svg class="icon"><use href="#out"/></svg></a></div>
   </details>
+</section>
+<section id="journal" class="wrap section">
+  <div class="section-title"><h2>Build journal</h2></div>
+  <div class="entries">
+    <article><time datetime="2026-12-25">25 Dec 2026</time><div>
+      <h3>Can my own tool capture this site?</h3><p>I sent the published portfolio to ScreenShot. Chromium returned a 1,280 × 6,329 PNG, including the workshop and the three satellite targets.</p>
+      <a href="https://github.com/Abdulbosit1215/ScreenShot/blob/main/docs/portfolio.png">Open the original capture</a></div></article>
+    <article><time datetime="2026-12-24">24 Dec 2026</time><div>
+      <h3>One pin, two screen sizes</h3><p>A resized preview kept the old desktop styles. In VibeStudio 0.5.6 I read them again when the preview changes and when the agent gets the pin.</p>
+      <a href="#try-pin">Reproduce the bug</a></div></article>
+    <article><time datetime="2026-12-13">13 Dec 2026</time><div>
+      <h3>When fewer frames took longer</h3><p>On the same three-second clip, interpolation added 9.02 seconds to the render. I kept the type on its own layer so I could test its edges separately.</p>
+      <a href="#inspect-type">Inspect the letters</a></div></article>
+  </div>
 </section>
 <section class="wrap section" id="activity">
   <div class="section-title"><h2>Project log</h2><a href="https://github.com/Abdulbosit1215/Abdulbosit1215/tree/main/activity">Data and sources <svg class="icon"><use href="#out"/></svg></a></div>
@@ -324,6 +375,14 @@
       <span>Contains modified Copernicus Sentinel data (2023, 2025).</span>
     </figcaption>
   </figure>
+  <div id="finish" hidden>
+    <div id="rank-game"><h3>Which changed most?</h3>
+      <p>Choose all three from largest to smallest.</p>
+      <div class="places"><button data-rank="A">A</button><button data-rank="B">B</button><button data-rank="C">C</button><button id="clear-order">Clear</button></div>
+      <span id="order-msg" role="status"></span></div>
+    <p id="rank-solved" tabindex="-1" hidden>Correct! A covers 4.57 ha, C covers 4.17 ha and B covers 2.17 ha.</p>
+    <div class="reward"><button class="primary" id="open-post">Open postcard</button><a class="text-btn" id="bonus-link" href="#flight-D">Try bonus target D</a></div>
+  </div>
 </section>
 </main>
 <footer id="contact">
@@ -335,6 +394,13 @@
     <div class="signoff"><button title="Ground station" id="morse">... .- .-.. --- --</button><a href="https://github.com/Abdulbosit1215">Abdulbosit · GitHub</a> <a href="#home">Back to top ↑</a></div>
   </div>
 </footer>
+<dialog id="postcard" class="lab" aria-labelledby="post-title">
+  <header><h2 id="post-title">First Light postcard</h2><button class="dismiss" aria-label="Close">×</button></header>
+  <canvas width="1200" height="800" role="img" aria-label="New Tashkent survey, three sites. Blue roofs 4.57 ha, stadium 2.17 ha, city block 4.17 ha."></canvas>
+  <div class="post-actions"><label>2023 <input type="range" id="wipe" aria-label="Compare all three sites" min="0" max="100" value="100" step="1"> 2025</label>
+  <button class="primary" id="save-card">Save postcard ↓</button></div>
+  <span id="post-status" role="status"></span>
+</dialog>
 <dialog id="player" aria-labelledby="video-title">
   <div><strong id="video-title">VibeStudio demo</strong><button id="close" aria-label="Close demo">×</button></div>
   <video controls playsinline preload="none" poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough">
@@ -364,11 +430,34 @@
     <span id="width-value">1080 px</span>
   </div>
   <p id="style-probe"></p>
+  <div id="resize-example">
+    <div class="places"><button data-bridge="old" aria-pressed="false">Before fix</button><button data-bridge="fixed" aria-pressed="true">Fixed</button><button id="toggle-size">Switch width</button></div>
+    <p id="sent-style" aria-live="polite"></p>
+  </div>
   <section id="inspector" hidden><code id="color"></code>
     <div class="places"><button data-color="#ffc17a" aria-pressed="true">Amber</button><button data-color="#80e5ce" aria-pressed="false">Mint</button><button data-color="#d8aeff" aria-pressed="false">Lilac</button></div>
     <button id="apply" class="primary">Apply change</button>
   </section>
   <small>Local simulation · No agent or project files connected</small>
+</dialog>
+<dialog class="lab" id="type-lab" aria-labelledby="type-title">
+  <header><h2 id="type-title">Inspect the letters</h2><button class="dismiss" aria-label="Close">×</button></header>
+  <img id="type-source" width="880" height="289" src="assets/render-16.png" alt="Single-layer and two-layer render of Razor Sharp">
+  <canvas id="type-canvas" width="1280" height="290" role="img" aria-label="Matched crops of both renders"></canvas>
+  <div class="type-labels"><span>RIFE</span><span>Hybrid</span></div>
+  <label for="type-position">Move the magnifier</label>
+  <input type="range" min="0" max="100" value="52" id="type-position">
+  <small>Frame 16 of the comparison GIF. The GIF is compressed. The crops follow the same word.</small>
+  <a href="https://github.com/Abdulbosit1215/Hybrid-SVG-VIDEO/blob/main/assets/hero_comparison.gif">Compare renders</a>
+</dialog>
+<dialog class="lab" id="orbit-lab" aria-labelledby="orbit-title">
+  <header><h2 id="orbit-title">Over Tashkent</h2><button class="dismiss" aria-label="Close">×</button></header>
+  <svg id="track" viewBox="0 0 660 336" role="img" aria-label="Simulated satellite ground track crossing Tashkent"></svg>
+  <output id="position" for="seconds"></output>
+  <label for="seconds">Seconds from overhead</label>
+  <input id="seconds" type="range" min="-360" max="360" value="0">
+  <div class="places"><button id="pass">Play pass</button><button id="center-pass">Overhead</button></div>
+  <small>Illustrative circular orbit at 520 km, inclined 51.6°. The grid shows latitude and longitude. This is a simulation.</small>
 </dialog>
 <dialog class="lab" id="radio"><header><h2>Ground station</h2><button class="dismiss" aria-label="Close">×</button></header><p>Decode the five groups. The answer is the first word on this page.</p><code>... .- .-.. --- --</code><form><input aria-label="Five-letter message" maxlength="5" required autocomplete="off"><button class="primary">Decode</button></form><p role="status"></p><a hidden id="bonus" href="assets/salom.svg" download>Save the Salom patch ↓</a></dialog>
 <div id="notice" role="status"></div>

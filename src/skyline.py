@@ -85,6 +85,7 @@ def city(baseline,lo,hi,color):
     for row,c in zip(rows,["#ffb86b","#ffde98","#5275ac","#a1cbf2"]):
         add(f'<path d="{"".join(row)}" stroke-width="1.9" stroke="{c}"/>')
     add('</g>')
+    return rows
 city(927,38,87,'#192c51')
 for x,y,w in [(90,817,42),(151,786,28),(518,810,50),(585,754,53),(649,801,38),(768,805,54),(836,782,42),(1366,791,47),(1417,832,33),(1573,818,43),(1646,772,46),(1704,800,26)]:
     d=f'M{x} 923V{y}l{w} -10V923Z'
@@ -110,11 +111,24 @@ add("""<g transform="translate(1076 0)">
 for x in [221,429]:
     add(f'<g transform="translate({x} 761)"><path fill="#122546" d="M-8 142L-5 38L-11 25H-5L0 0L5 25H11L5 38L8 142Z"/><path d="M-9 27H9M-6 36H6" stroke="#ffcc79" stroke-width="2.5"/></g>')
 city(956,33,82,'#0d1d3c')
-city(993,36,71,'#080f1d')
+foreground=city(993,36,71,'#080f1d')
 add('<rect width="1800" height="71" y="909" fill="url(#shade)"/></svg>')
 assets=Path(__file__).resolve().parents[1]/'assets'
 base=''.join(svg)
 (assets/'skyline.svg').write_text(base,encoding='utf-8',newline='\n')  # First Light
+# Only the nearest windows are animated. Keep skyline.svg intact for First Light.
+# Three banks share a sprite so they can light at different stages of twilight.
+banks=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2940" preserveAspectRatio="none">']
+for k in range(3):
+    banks.append(f'<svg y="{980*k}" width="1800" height="980" overflow="hidden">')
+    for paths,shade in zip(foreground,('#ffb86b','#ffde98','#7195cc','#b8deff')):
+        paths=[p for p in paths[k::3] if int(p.split()[1].split('h')[0])<955]
+        banks.append(f'<path d="{"".join(paths)}" stroke="{shade}" stroke-width="2.2"/>')
+    banks.append('</svg>')
+(assets/'windows.svg').write_text(''.join(banks)+'</svg>',encoding='utf8',newline='\n')
+prefix,group,tail=base.rpartition('<g class="windows">')
+assert group
+base=prefix+'<g opacity=".13">'+tail
 night=base.replace('#ed8b87','#24447e').replace('#ffce80','#3d72ac').replace('#605a94','#153969').replace('#1b4380','#102f5d').replace('#ffec9e','#c9edff').replace('#ffb069','#699ada').replace('#f77960','#7fa9ff').replace('#e76078','#0d287b').replace('#eda29a','#94abdb').replace('#625c8b','#394e84')
 day=base.replace('#040914','#0a2145').replace('#0b1e42','#123967').replace('#1b4380','#2e7eb4').replace('#605a94','#71c4eb').replace('#ed8b87','#b7e6f8').replace('#ffce80','#ecf8ff').replace('#eda29a','#e3f9ff').replace('#625c8b','#6994b7').replace('#374679','#426d99').replace('#be8b96','#abcbe2')
 a=day.index('<ellipse cx="1256"')
