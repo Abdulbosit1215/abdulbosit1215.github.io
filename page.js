@@ -25,8 +25,18 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){nav(false);menu.focus()}
   else if(e.key==='Escape'&&!$('#scene').hidden&&!document.querySelector('dialog[open]'))leaveFlight();
 });
+// Native lazy loading can fetch a poster more than a screen before it is shown.
+const poster=$('#demo-poster');
+function loadPoster(){if(!poster.hasAttribute('src'))poster.src=poster.dataset.src}
+if('IntersectionObserver' in window){
+  const observePoster=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){loadPoster();observePoster.disconnect()}
+  },{rootMargin:'320px 0px'});
+  observePoster.observe(poster);
+}else loadPoster();
 const video=$('video');
 $('#watch').onclick=()=>{
+  video.poster=video.dataset.poster;
   if(!video.hasAttribute('src'))video.src='assets/vibestudio-demo.mp4';
   $('#player').showModal();
   for(const track of video.textTracks)track.mode=track.language===(uz?'uz':'en')?'showing':'disabled';
@@ -162,10 +172,15 @@ all('[data-work]').forEach(b=>b.onclick=()=>{
   const closed=b.getAttribute('aria-expanded')==='true';
   all('[data-work]').forEach(x=>x.setAttribute('aria-expanded',String(!closed&&x===b)));
   $('#bench').hidden=closed;
+  const focusHash=closed?'#workshop':'#study-'+name;
+  if(!window.replayingStudy&&location.hash!==focusHash)history.pushState(null,'',focusHash);
   if(closed)return;
   const [stage,axis,text]=studies[name];
   $('#drawing').innerHTML=drawings[name];
-  benchTools(name);
+  const study=$('#study-tool');
+  study.hidden=!['spool','cnc'].includes(name);
+  study.href='#'+name;
+  study.textContent=name==='spool'?en('Check a print','Bosmani hisoblash'):en('Draw initials','Harf chizish');
   $('#stage').textContent=stage;$('#axis').textContent=axis;
   $('#bench-name').textContent=b.closest('figure').querySelector('h3').textContent;
   $('#bench-text').textContent=text;
@@ -176,7 +191,7 @@ all('[data-work]').forEach(b=>b.onclick=()=>{
   const bench=$('#bench');
   const center=()=>{
     if(document.activeElement===adjust&&b.getAttribute('aria-expanded')==='true'){
-      const fromProfile=location.hash==='#'+name;
+      const fromProfile=location.hash==='#study-'+name;
       const focusTool=fromProfile&&innerWidth<=720?$('#bench-name'):bench;
       focusTool.scrollIntoView({block:focusTool===bench?'center':'start',behavior:fromProfile?'instant':'auto'});
     }

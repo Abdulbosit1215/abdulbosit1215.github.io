@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#070e1c">
   <title>Abdulbosit · AI tools and Earth observation</title>
   <meta name="description" content="I'm Abdulbosit, creator of VibeStudio and team lead at COSMONOVA. Explore my work in coding tools, satellite imagery and hardware in Uzbekistan.">
+  <link rel="alternate" hreflang="uz" href="https://abdulbosit1215.github.io/uz/">
+  <link rel="alternate" hreflang="en" href="https://abdulbosit1215.github.io/">
   <link rel="canonical" href="https://abdulbosit1215.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://abdulbosit1215.github.io/">
@@ -20,6 +22,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="extras.css">
   <link rel="stylesheet" href="flight.css">
+  <link rel="stylesheet" href="kit.css">
   <script src="language.js" defer></script>
   <script src="activity.js" defer></script>
   <script src="drawings.js" defer></script>
@@ -28,6 +31,11 @@
   <script src="solar.js" defer></script>
   <script src="postcard.js" defer></script>
   <script src="workshop.js" defer></script>
+  <script src="assets/kit-libs.js" defer></script>
+  <script src="kit.js" defer></script>
+  <script src="compare.js" defer></script>
+  <script src="makers.js" defer></script>
+  <script src="sky-tools.js" defer></script>
   <script src="mission.js" defer></script>
   <script src="assets/satellite.js" defer></script>
 </head>
@@ -68,7 +76,7 @@
         </div>
       </div>
       <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
-      <div id="links" class="jump"><a href="#projects">Projects</a><a href="#about">About</a><a href="#workshop">Workshop</a><a href="#notes">Field notes</a><a href="#activity">Log</a><a class="menu-contact" href="#contact">Get in touch</a></div>
+      <div id="links" class="jump"><a href="#projects">Projects</a><a href="#tools" id="tools-nav">Tools</a><a href="#about">About</a><a href="#workshop">Workshop</a><a href="#notes">Field notes</a><button class="find-kit" type="button" aria-label="Find tools and projects"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button><a class="menu-contact" href="#contact">Get in touch</a></div>
       <button id="language" lang="uz" title="O‘zbekcha">UZ</button>
       <a class="contact-link" href="#contact">Get in touch <svg class="icon"><use href="#down"/></svg></a>
     </nav>
@@ -77,7 +85,7 @@
       <button id="shut-time" aria-label="Close">×</button></div>
       <input type="range" min="0" max="1439" id="solar-time" value="720">
       <div class="time-tools"><small id="sun-events"></small><button id="run-day"></button></div>
-      <button class="text-btn" id="live-time">Follow Tashkent time</button>
+      <div class="sky-foot"><button class="text-btn" id="live-time">Follow Tashkent time</button> <a href="#sky-plan">Choose a date</a></div>
     </div>
     <div class="hero">
       <div class="intro">
@@ -112,6 +120,7 @@
         <a href="#cosmonova">COSMONOVA</a>
         <a href="#hybrid">Hybrid SVG Video</a>
         <a href="#more">More tools I’ve built</a>
+        <a href="#tools">Tools</a>
         <a href="#workshop">In the workshop</a>
         <a href="#notes">Field notes</a>
         <a href="#journal">Build journal</a>
@@ -174,7 +183,7 @@
   <div class="section-title"><h2>Selected work</h2><a href="https://github.com/Abdulbosit1215?tab=repositories">All repositories <svg class="icon"><use href="#out"/></svg></a></div>
   <article class="project" id="vibestudio">
     <button class="scene movie" id="watch">
-      <img src="assets/vibestudio.png" width="1440" height="900" alt="A red feedback pin highlights the Start free button in the VibeStudio editor.">
+      <img id="demo-poster" decoding="async" data-src="assets/vibestudio.png" width="1440" height="900" alt="A red feedback pin highlights the Start free button in the VibeStudio editor.">
       <span class="watch"><svg class="icon"><use href="#play"/></svg>Watch demo <time>1:08</time></span>
     </button>
     <div class="copy">
@@ -263,7 +272,7 @@
     </div>
   </article>
   <section id="more" aria-labelledby="more-title">
-    <h3 id="more-title">More tools I’ve built</h3>
+    <h3 id="more-title">Other projects</h3>
     <div class="tools">
       <a href="https://github.com/Abdulbosit1215/ScreenShot">
         <svg class="tool-icon icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="17" rx="3"/><path d="M2 8h20M6 5.5h.1M9 5.5h.1M7 12h10M7 16h6"/></svg>
@@ -283,31 +292,21 @@
     </div>
   </section>
 </section>
+<section class="wrap section" id="tools" aria-labelledby="kit-heading"></section>
 <section id="workshop" class="workshop section">
   <div class="wrap">
     <div class="section-title"><h2>In the workshop</h2><span>Concept illustrations</span></div>
     <div class="drawings">
       <figure><button class="blueprint" data-work="shell" aria-expanded="false" aria-controls="bench"><img src="assets/shell.svg" width="360" height="246" alt="Concept drawing of a streamlined race car shell"><span>+</span></button><figcaption><h3>Carbon-fibre shell</h3><p>My team and I built a lightweight car shell for the Shell Eco-marathon.</p></figcaption></figure>
-      <figure><button class="blueprint" data-work="cnc" aria-expanded="false" aria-controls="bench"><img src="assets/cnc.svg" width="360" height="246" alt="Illustration of a CNC machine with a moving spindle"><span>+</span></button><figcaption><h3>MyCNC</h3><p>A CNC machine I’m building to turn digital drawings into physical parts.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="cnc" aria-expanded="false" aria-controls="bench"><img src="assets/cnc.svg" width="360" height="246" alt="Illustration of a CNC machine with a moving spindle"><span>+</span></button><figcaption><h3>MyCNC</h3><p>A CNC machine I’m building to turn digital drawings into physical parts.</p><a class="tool-go" href="#cnc">Draw initials</a></figcaption></figure>
       <figure><button class="blueprint" data-work="printer" aria-expanded="false" aria-controls="bench"><img src="assets/printer.svg" width="360" height="246" alt="Illustration of a 3D printer building up layers"><span>+</span></button><figcaption><h3>PRINTCHI</h3><p>A project to connect people in Uzbekistan with local 3D printing services.</p></figcaption></figure>
-      <figure><button class="blueprint" data-work="spool" aria-expanded="false" aria-controls="bench"><img src="assets/spool.svg" width="360" height="246" alt="Illustration of a filament spool"><span>+</span></button><figcaption><h3>Smart Spool</h3><p>A filament project I’m developing for my 3D printing workflow.</p></figcaption></figure>
+      <figure><button class="blueprint" data-work="spool" aria-expanded="false" aria-controls="bench"><img src="assets/spool.svg" width="360" height="246" alt="Illustration of a filament spool"><span>+</span></button><figcaption><h3>Smart Spool</h3><p>A filament project I’m developing for my 3D printing workflow.</p><a class="tool-go" href="#spool">Check a print</a></figcaption></figure>
     </div>
     <div id="bench" hidden>
       <div class="drawing" id="drawing"></div>
       <div><span id="stage" class="eyebrow"></span><h3 id="bench-name"></h3><p id="bench-text"></p>
         <label for="adjust" id="axis"></label><input id="adjust" type="range" min="0" max="100" value="35"><small>Concept study · Illustrative motion</small>
-        <div id="initials-lab" hidden>
-          <label for="initials">Draw your initials (A–Z)</label>
-          <input id="initials" type="text" autocomplete="off" maxlength="3" value="AT" spellcheck="false">
-          <button class="text-btn" id="draw-path">Trace the letters</button>
-          <svg id="engrave" role="img" aria-label="Simulated engraving" viewBox="0 0 360 104"></svg>
-        </div>
-        <div id="spool-lab" hidden>
-          <label for="mass">Remaining filament (g)</label><input id="mass" type="number" min="0" max="5000" value="250">
-          <label for="diameter">Diameter (mm)</label><input type="number" id="diameter" min="0.1" max="5" step=".01" value="1.75">
-          <label for="density">Density (g/cm³)</label><input id="density" type="number" min=".1" max="5" step=".01" value="1.24">
-          <output id="length" for="mass density diameter"></output>
-        </div>
+        <a class="text-btn" id="study-tool" hidden></a>
       </div>
     </div>
   </div>
@@ -336,20 +335,23 @@
   </details>
 </section>
 <section id="journal" class="wrap section">
-  <div class="section-title"><h2>Build journal</h2></div>
+  <div class="section-title"><h2>Build journal</h2><a href="#activity">Project log</a></div>
   <div class="entries">
+    <article><time datetime="2026-12-26">26 Dec 2026</time><div>
+      <h3>How much filament is left?</h3><p>A scale weighs the empty reel too. Smart Spool Pro subtracts it before checking the slicer estimate and a reserve.</p>
+      <a href="#spool">Check a print</a></div></article>
     <article><time datetime="2026-12-25">25 Dec 2026</time><div>
       <h3>Can my own tool capture this site?</h3><p>I sent the published portfolio to ScreenShot. Chromium returned a 1,280 × 6,329 PNG, including the workshop and the three satellite targets.</p>
       <a href="https://github.com/Abdulbosit1215/ScreenShot/blob/main/docs/portfolio.png">Open the original capture</a></div></article>
-    <article><time datetime="2026-12-24">24 Dec 2026</time><div>
+    <details class="older"><summary>Earlier experiments</summary><article><time datetime="2026-12-24">24 Dec 2026</time><div>
       <h3>One pin, two screen sizes</h3><p>A resized preview kept the old desktop styles. In VibeStudio 0.5.6 I read them again when the preview changes and when the agent gets the pin.</p>
       <a href="#try-pin">Reproduce the bug</a></div></article>
     <article><time datetime="2026-12-13">13 Dec 2026</time><div>
       <h3>When fewer frames took longer</h3><p>On the same three-second clip, interpolation added 9.02 seconds to the render. I kept the type on its own layer so I could test its edges separately.</p>
-      <a href="#inspect-type">Inspect the letters</a></div></article>
+      <a href="#inspect-type">Inspect the letters</a></div></article></details>
   </div>
 </section>
-<section class="wrap section" id="activity">
+<section class="wrap" id="activity">
   <div class="section-title"><h2>Project log</h2><a href="https://github.com/Abdulbosit1215/Abdulbosit1215/tree/main/activity">Data and sources <svg class="icon"><use href="#out"/></svg></a></div>
   <div class="ledger">
     <div><p class="eyebrow" id="period"></p><div id="packages"></div><small id="asof"></small></div>
@@ -381,7 +383,7 @@
       <div class="places"><button data-rank="A">A</button><button data-rank="B">B</button><button data-rank="C">C</button><button id="clear-order">Clear</button></div>
       <span id="order-msg" role="status"></span></div>
     <p id="rank-solved" tabindex="-1" hidden>Correct! A covers 4.57 ha, C covers 4.17 ha and B covers 2.17 ha.</p>
-    <div class="reward"><button class="primary" id="open-post">Open postcard</button><a class="text-btn" id="bonus-link" href="#flight-D">Try bonus target D</a></div>
+    <div class="reward"><button class="primary" id="open-post">Open postcard</button><a class="text-btn" href="#passport">Your mission passport</a><a class="text-btn" id="bonus-link" href="#flight-D">Try bonus target D</a></div>
   </div>
 </section>
 </main>
@@ -391,9 +393,14 @@
     <div class="actions"><a class="primary" href="https://github.com/Abdulbosit1215/abdulbosit1215.github.io/discussions/3">GitHub Discussions <svg class="icon"><use href="#out"/></svg></a><a class="git" download id="resume" href="assets/Abdulbosit-Resume.pdf">Download résumé <svg class="icon"><use href="#down"/></svg></a></div>
     <small>Discussions are public. Please leave out private details.</small></div>
     <img src="assets/first-light.svg" width="170" height="170" alt="First Light, a souvenir patch from my simulated flight over Tashkent">
-    <div class="signoff"><button title="Ground station" id="morse">... .- .-.. --- --</button><a href="https://github.com/Abdulbosit1215">Abdulbosit · GitHub</a> <a href="#home">Back to top ↑</a></div>
+    <div class="signoff"><a href="#downloads">Downloads</a><button title="Ground station" id="morse">... .- .-.. --- --</button><a href="https://github.com/Abdulbosit1215">Abdulbosit · GitHub</a> <a href="#home">Back to top ↑</a></div>
   </div>
 </footer>
+<section id="tool-room" hidden aria-label="Tools"></section>
+<dialog id="jump-kit" aria-label="Find tools and projects">
+  <form method="dialog"><input id="kit-query" autocomplete="off" aria-label="Find tools and projects" placeholder="Search"><button type="button" class="dismiss" aria-label="Close">×</button></form>
+  <ul id="kit-links"></ul>
+</dialog>
 <dialog id="postcard" class="lab" aria-labelledby="post-title">
   <header><h2 id="post-title">First Light postcard</h2><button class="dismiss" aria-label="Close">×</button></header>
   <canvas width="1200" height="800" role="img" aria-label="New Tashkent survey, three sites. Blue roofs 4.57 ha, stadium 2.17 ha, city block 4.17 ha."></canvas>
@@ -403,7 +410,7 @@
 </dialog>
 <dialog id="player" aria-labelledby="video-title">
   <div><strong id="video-title">VibeStudio demo</strong><button id="close" aria-label="Close demo">×</button></div>
-  <video controls playsinline preload="none" poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough">
+  <video controls playsinline preload="none" data-poster="assets/vibestudio.png" aria-label="VibeStudio walkthrough">
     <track kind="captions" src="assets/demo-en.vtt" srclang="en" label="English" default>
     <track kind="captions" src="assets/demo-uz.vtt" srclang="uz" label="O‘zbekcha">
   </video>
@@ -442,7 +449,7 @@
 </dialog>
 <dialog class="lab" id="type-lab" aria-labelledby="type-title">
   <header><h2 id="type-title">Inspect the letters</h2><button class="dismiss" aria-label="Close">×</button></header>
-  <img id="type-source" width="880" height="289" src="assets/render-16.png" alt="Single-layer and two-layer render of Razor Sharp">
+  <img id="type-source" width="880" height="289" data-src="assets/render-16.png" alt="Single-layer and two-layer render of Razor Sharp">
   <canvas id="type-canvas" width="1280" height="290" role="img" aria-label="Matched crops of both renders"></canvas>
   <div class="type-labels"><span>RIFE</span><span>Hybrid</span></div>
   <label for="type-position">Move the magnifier</label>
@@ -453,11 +460,13 @@
 <dialog class="lab" id="orbit-lab" aria-labelledby="orbit-title">
   <header><h2 id="orbit-title">Over Tashkent</h2><button class="dismiss" aria-label="Close">×</button></header>
   <svg id="track" viewBox="0 0 660 336" role="img" aria-label="Simulated satellite ground track crossing Tashkent"></svg>
+  <label for="height-km">Altitude (km)</label><input type="range" min="300" max="900" value="520" step="10" id="height-km">
+  <output id="orbit-read"></output>
   <output id="position" for="seconds"></output>
   <label for="seconds">Seconds from overhead</label>
   <input id="seconds" type="range" min="-360" max="360" value="0">
   <div class="places"><button id="pass">Play pass</button><button id="center-pass">Overhead</button></div>
-  <small>Illustrative circular orbit at 520 km, inclined 51.6°. The grid shows latitude and longitude. This is a simulation.</small>
+  <small>Simulated circular orbit at 51.6° inclination.</small><a href="#passes" id="real-iss">Satellite passes</a>
 </dialog>
 <dialog class="lab" id="radio"><header><h2>Ground station</h2><button class="dismiss" aria-label="Close">×</button></header><p>Decode the five groups. The answer is the first word on this page.</p><code>... .- .-.. --- --</code><form><input aria-label="Five-letter message" maxlength="5" required autocomplete="off"><button class="primary">Decode</button></form><p role="status"></p><a hidden id="bonus" href="assets/salom.svg" download>Save the Salom patch ↓</a></dialog>
 <div id="notice" role="status"></div>

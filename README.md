@@ -8,6 +8,18 @@ I build tools for coding agents and use satellite images to study how New Tashke
 
 [First Light](https://abdulbosit1215.github.io/#first-light) · [O‘zbekcha](https://abdulbosit1215.github.io/?lang=uz) · [Résumé](https://abdulbosit1215.github.io/assets/Abdulbosit-Resume.pdf) · [GitHub Discussions](https://github.com/Abdulbosit1215/abdulbosit1215.github.io/discussions/3)
 
+## Free tools
+
+[Image Compare Studio](https://abdulbosit1215.github.io/tools/compare/) opens a pair of New Tashkent satellite images. Choose two PNG, JPEG or WebP files, drag the divider, zoom, add numbered pins and export a PNG or copy a Markdown report. The browser processes the files in memory. Reloading, changing languages or clearing the comparison discards your images and notes.
+
+[Smart Spool Pro](https://abdulbosit1215.github.io/tools/spool/) accepts the remaining filament mass or subtracts an empty reel from the scale reading. The reserve is a percentage of the slicer estimate. A 220 g print with a 10% reserve requires 242 g. The cost estimate uses only the slicer mass and the optional UZS/kg price. Check your actual material density before relying on a length estimate.
+
+Press **Ctrl K** or **Command K** to search for tools and projects. [All tools](https://abdulbosit1215.github.io/#tools) includes a QR generator, a README writer, an SVG monogram designer, a mission passport and downloads. Downloaded badges in a generated README use Shields.io when the Markdown is rendered. The SVGs are sketches without machine instructions.
+
+The [sky planner](https://abdulbosit1215.github.io/tools/sky-plan/) estimates sunrise and sunset in central Tashkent. Calendar events use UTC for the corresponding Tashkent time. The [ISS tracker](https://abdulbosit1215.github.io/tools/passes/) uses [CelesTrak GP elements](https://celestrak.org/NORAD/documentation/gp-data-formats.php) and satellite.js SGP4. It shows estimated intervals above 10° elevation for the next 48 hours and the time of peak elevation. These are geometric predictions. Daylight, shadow and weather affect visibility. The observer is fixed in Tashkent. The separate CubeSat demonstration simulates a circular orbit.
+
+On the hosted site, opening the ISS tracker can request an updated element set at most once per two hours per browser with storage. Elements older than 72 hours are suppressed. The portable version uses a dated snapshot and offers a manual refresh. Under Downloads, choose **Save offline** to cache the hosted tools, sample assets and fonts on this browser. Videos and outbound links still require a connection. Clear the site's stored data to remove the cache.
+
 ## Things to try
 
 - Choose a 2023 image in [First Light](https://abdulbosit1215.github.io/#first-light). Drag the divider to identify the change in 2025. Finish A, B and C to rank the sites and save a PNG postcard. Bonus D is separate from the 10.91 hectares flagged across the three main sites. The flight is simulated. The images are archived Sentinel-2 observations.
@@ -17,7 +29,7 @@ I build tools for coding agents and use satellite images to study how New Tashke
 - Read [how I got started](https://abdulbosit1215.github.io/#about), explore [more tools](https://abdulbosit1215.github.io/#more) or pick a [First Light image](https://abdulbosit1215.github.io/#first-light). The whole page is available in English and Uzbek.
 - [Reproduce a responsive pin bug](https://abdulbosit1215.github.io/#try-pin). Select Launch, choose Before fix, switch width and compare the sent style with Fixed. The simulation stays in the browser.
 - [Inspect an actual render](https://abdulbosit1215.github.io/#inspect-type), [review the VAL-02 miss](https://abdulbosit1215.github.io/#review-example), [trace initials](https://abdulbosit1215.github.io/#cnc), [estimate filament length](https://abdulbosit1215.github.io/#spool) or decode the transmission in the footer.
-- [Watch a simulated satellite pass](https://abdulbosit1215.github.io/#orbit) over central Tashkent. The example assumes a 520 km circular orbit at 51.6° inclination. The filament tool uses the material mass without the spool and assumes a constant diameter and density. All workshop drawings are concept illustrations.
+- [Watch a simulated satellite pass](https://abdulbosit1215.github.io/#orbit) over central Tashkent. The example starts with a 520 km circular orbit at 51.6° inclination. Choose another altitude to compare speed and period. Filament length assumes a constant diameter and density. All workshop drawings are concept illustrations.
 - Drag the satellite or focus it and use the arrow keys. Press Home to reset. A static rendering is available without WebGL.
 - Watch the 68-second VibeStudio walkthrough. The video starts only when selected.
 - Drag the line across a Sentinel-2 image, select a different site and follow the link to the same site on the public review map.
@@ -35,6 +47,8 @@ The satellite and camera button drift together. Three.js renders on demand while
 ## Editing
 
 Open `index.html` in a browser to preview the site locally. The fonts, video, illustrations, satellite imagery and 3D renderer are included. On GitHub Pages the site also reads a weekly activity report from the profile repository. A dated copy is available offline.
+
+The tools use kit.js and kit.css, with individual tools in compare.js, makers.js and sky-tools.js. The opt-in cache is defined in offline.js. Run `npm ci` and `npm run build:kit` after changing src/kit-libs.js. Run `python src/share.py` with Playwright Chromium to rebuild the English and Uzbek social cards. Set CHROMIUM_PATH to your Chromium executable if needed.
 
 Edit copy in `index.html` and `language.js`, and layout in `style.css`, `extras.css` and `flight.css`. The new interactions live in `mission.js`, `postcard.js`, `solar.js` and `workshop.js`. The Three.js model lives in `src/satellite.js`. To regenerate the compiled script, use `npm ci` and `npm run build`. Run `python src/skyline.py` to draw the Tashkent skyline. Run `python src/package.py` to make a portable HTML page and source archive in `preview/`.
 

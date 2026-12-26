@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1] if len(sys.argv) > 1 else root / 'preview')
 out.mkdir(parents=True, exist_ok=True)
 types = {'.vtt':'text/vtt', '.pdf':'application/pdf', '.woff2':'font/woff2',
-         '.svg':'image/svg+xml', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.png':'image/png'}
+         '.csv':'text/csv','.svg':'image/svg+xml', '.mp4':'video/mp4', '.jpg':'image/jpeg', '.png':'image/png'}
 
 
 def data(path):
@@ -29,7 +29,7 @@ def embed_css(match):
 
 page = (root / 'index.html').read_text('utf-8')
 page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', embed_css, page)
-asset = r'(?<!/)assets/[\w./-]+\.(?:svg|png|woff2|jpg|pdf|vtt)'
+asset = r'(?<!/)assets/[\w./-]+\.(?:svg|png|woff2|jpg|pdf|vtt|csv)'
 page = re.sub(asset, inline, page)
 pairs = {file.stem: data(file.relative_to(root)) for file in (root/'assets').glob('CHG-*.jpg')}
 page = page.replace('<video controls', '<video src="' + data('assets/vibestudio-demo.mp4') + '" controls')
@@ -43,7 +43,7 @@ for src in re.findall(r'<script src="([^"]+)" defer></script>', page):
     if src == 'page.js':
         script = script.replace('const link=new URL(location.href);',
             "const link=new URL('https://abdulbosit1215.github.io/'+location.search+location.hash);")
-    if src == 'postcard.js':
+    if src in ('postcard.js','kit.js','compare.js','sky-tools.js'):
         script = re.sub(asset, inline, script)
     scripts.append(script)
     page = page.replace('<script src="' + src + '" defer></script>', '')
@@ -54,7 +54,7 @@ page = page.replace('</body>', combined + '<!--' + credits.replace('--','- -') +
 (out / 'Abdulbosit-Portfolio.html').write_text(page, encoding='utf-8')
 with zipfile.ZipFile(out/'Abdulbosit-Portfolio-source.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     names = ['index.html','README.md','package.json','package-lock.json','.gitignore',
-             '.nojekyll','.gitattributes','assets','src']
+             '.nojekyll','.gitattributes','assets','src','tools','uz']
     names += sorted(p.name for p in root.iterdir() if p.suffix in ('.css','.js'))
     for name in names:
         path = root / name
