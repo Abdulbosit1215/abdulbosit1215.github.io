@@ -3,9 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/satellite.js --bundle --minify --format=iife --target=es2020 --outfile=assets/satellite.js",
-    "start": "esbuild --serve=127.0.0.1:4281 --servedir=."
+    "build": "esbuild src/satellite.js --bundle --minify --format=iife --target=es2020 --outfile=assets/satellite.js && npm run build:kit",
+    "start": "esbuild --serve=127.0.0.1:4281 --servedir=.",
+    "build:kit": "esbuild src/kit-libs.js --bundle --minify --format=iife --global-name=localLib --target=es2020 --outfile=assets/kit-libs.js"
   },
-  "dependencies": { "three": "0.188.0" },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "satellite.js": "7.2.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

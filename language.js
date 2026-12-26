@@ -1,5 +1,13 @@
 const uz=new URLSearchParams(location.search).get('lang')==='uz';
 const translations={
+  "How much filament is left?":"Qancha ip qoldi?",
+  "A scale weighs the empty reel too. Smart Spool Pro subtracts it before checking the slicer estimate and a reserve.":"Tarozi bo‘sh g‘altakni ham tortadi. Smart Spool Pro bosma va zaxirani hisoblashdan oldin g‘altak vaznini ayiradi.",
+  "Earlier experiments":"Avvalgi tajribalar","26 Dec 2026":"26 dek 2026",
+  "Simulated circular orbit at 51.6° inclination.":"51.6° og‘ishdagi doiraviy orbita simulyatsiyasi.",
+  "Tools":"Asboblar", "Search":"Qidiruv", "Choose a date":"Sanani tanlash", "Other projects":"Boshqa loyihalar",
+  "Check a print":"Bosmani hisoblash", "Draw initials":"Harf chizish", "Downloads":"Yuklamalar",
+  "Find tools and projects":"Asbob va loyihalarni qidirish","Smart Spool Pro":"Smart Spool Pro","View passes":"Parvozlarni ko‘rish","Your mission passport":"Parvoz pasportingiz","My tools":"Asboblarim","See all tools":"Barcha asboblar","Satellite passes":"Sun’iy yo‘ldosh parvozlari","Altitude (km)":"Balandlik (km)","Save pass":"Parvozni saqlash","Download a pass":"Parvozni yuklash","Try my tools":"Asboblarni sinash","Ask on GitHub":"GitHub’da so‘rash","Open the calculator":"Hisoblagichni ochish","Tashkent time":"Toshkent vaqti",
+
   "Explore Tashkent from orbit": "Toshkentni orbitadan ko‘ring",
   "Reset view": "Boshlang‘ich ko‘rinish",
   "Build journal": "Loyiha kundaligi",
@@ -234,7 +242,11 @@ const translations={
 };
 if(uz){
   document.documentElement.lang='uz';
+  document.querySelector('link[rel="canonical"]').href='https://abdulbosit1215.github.io/uz/';
+  document.querySelector('meta[property="og:url"]').content='https://abdulbosit1215.github.io/uz/';
+  for (const el of document.querySelectorAll('meta[name="description"], meta[property="og:description"]')) el.content="Men Abdulbositman. AI agentlari uchun VibeStudio’ni yaratdim. Toshkentdagi o‘zgarishlarni sun’iy yo‘ldosh tasvirlari orqali o‘rganaman.";
   document.title='Abdulbosit · AI vositalari va Yerni kuzatish';
+  document.querySelector('meta[property="og:title"]').content=document.title;
   const nodes=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   let n;
   while(n=nodes.nextNode()){

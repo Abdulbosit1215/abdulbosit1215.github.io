@@ -29,6 +29,7 @@ function syncSurvey(){
     item.removeAttribute('aria-label');
   }
   $('#restart-survey').hidden=!surveyed.size;
+  if(ready())window.toolbox.earn('flight');
   $('#finish').hidden=!ready();
   $('#rank-solved').hidden=!ready()||memory.read('rank')!=='yes';
   $('#rank-game').hidden=!$('#rank-solved').hidden;
@@ -125,12 +126,14 @@ const popupRoutes={
 function route(initial=false){
   const hash=location.hash.slice(1),wasFlying=!$('#scene').hidden;
   const flight=/^flight-([ABCD])$/.exec(hash);
+  const inTool=window.toolbox.show(hash);
   const site=/^site-(0009|0012|0003)$/.exec(hash);
   routingDialogs=true;
   for(const dlg of all('dialog[open]'))dlg.close();
   routingDialogs=false;
   $('#scene').hidden=!flight;
-  for(const el of all('body > header,body > main,body > footer,body > .skip,#reading'))el.hidden=!!flight;
+  for(const el of all('body > header,body > main,body > footer,body > .skip,#reading'))el.hidden=!!flight||inTool;
+  if(inTool)return;
   if(flight){showFlight(flight[1]);return}
   let anchor=document.getElementById(hash);
   if(site){
@@ -145,12 +148,17 @@ function route(initial=false){
     if(motionOK.matches)setTimeout(focusReview,440);
     return;
   }
-  if(hash==='spool'||hash==='cnc'){
-    const control=$('[data-work="'+hash+'"]');
-    if(control.getAttribute('aria-expanded')!=='true')control.click();
-    else if(innerWidth<=720)$('#bench-name').scrollIntoView({block:'start',behavior:'instant'});
-    else $('#bench').scrollIntoView({block:'center',behavior:'instant'});
+  if(['study-spool','study-cnc','study-shell','study-printer'].includes(hash)){
+    const control=$('[data-work="'+hash.slice(6)+'"]');
+    window.replayingStudy=true;
+    try{if(control.getAttribute('aria-expanded')!=='true')control.click();
+        else $('#bench').scrollIntoView({block:'center',behavior:'instant'})}
+    finally{window.replayingStudy=false}
     return;
+  }
+  if(hash==='workshop'){
+    $('#bench').hidden=true;
+    all('[data-work]').forEach(b=>b.setAttribute('aria-expanded','false'));
   }
   if(anchor?.matches('.notes details'))anchor.open=true;
   if(Object.hasOwn(popupRoutes,hash)){
@@ -158,12 +166,23 @@ function route(initial=false){
     $(base).scrollIntoView({behavior:'instant'});
     $(button).focus({preventScroll:true});$(button).click();return;
   }
-  if(wasFlying||site||anchor?.matches('.notes details')||hash==='first-light'){
+  if((initial&&hash==='tools')||window.toolbox.justLeft||wasFlying||site||anchor?.matches('.notes details')||hash==='first-light'){
     if(wasFlying){
       const destination=hash==='first-light'?(ready()?$('#open-post'):$('.strip a[href="#flight-'+target+'"]')):$('.flight-link');
       destination?.focus({preventScroll:true});
     }
-    (anchor||home).scrollIntoView({behavior:initial||wasFlying?'instant':'auto'});
+    // A tool takes over the viewport. Restore the destination before animating
+    // it so Back never sweeps through the sections above it.
+    (anchor||home).scrollIntoView({behavior:initial||wasFlying||window.toolbox.justLeft?'instant':'auto'});
+    if(initial&&hash==='tools'){
+      document.fonts.ready.then(()=>{
+        if(location.hash==='#tools')anchor.scrollIntoView({behavior:'instant'});
+      });
+    }
+    if(window.toolbox.justLeft&&hash==='tools'){
+      const heading=$('#kit-heading');
+      heading.tabIndex=-1;heading.focus({preventScroll:true});reveal(heading);
+    }
   }
 }
 for(const [hash,[,dialog,base]] of Object.entries(popupRoutes)){

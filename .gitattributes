@@ -5,3 +5,4 @@
 *.jpg binary
 *.pdf binary
 assets/satellite.js linguist-generated=true
+assets/kit-libs.js linguist-generated=true
